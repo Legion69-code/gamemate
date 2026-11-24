@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  gamemate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gamemate-app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - POCKETBASE_URL=http://127.0.0.1:8090
+    volumes:
+      # Persistent volume for PocketBase database & user uploads
+      - pb_data:/app/pb_data
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2048M
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  pb_data:
+    driver: local

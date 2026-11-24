@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Mate — Modern Gamer Social Platform</title>
+  
+  <!-- Fonts: Inter (Sans-serif) & Rajdhani (Gaming Display) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Bootstrap 5 CSS for utility modals & grid helpers -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  
+  <!-- PocketBase JavaScript SDK (UMD) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pocketbase/0.21.3/pocketbase.umd.js"></script>
+  
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="styles.css?v=42">
+</head>
+<body>
+
+  <!-- Full Web Platform Container -->
+  <div class="client-window">
+    
+    <!-- TOPBAR / WEB APP HEADER (Subtle Glassmorphism) -->
+    <header class="client-topbar">
+      <div class="topbar-left">
+        <a class="brand-badge" href="#" onclick="goHome(event)">
+          <div class="brand-icon-wrapper">
+            <i class="fa-solid fa-gamepad"></i>
+          </div>
+          <span class="brand-text">GAME<span>MATE</span></span>
+        </a>
+
+        <nav class="topbar-nav">
+          <button class="topbar-nav-link active" id="navHomeTab" onclick="goHome(event)">
+            <i class="fa-solid fa-house"></i> Home
+          </button>
+          <button class="topbar-nav-link" id="navClansTab" onclick="openClansView()">
+            <i class="fa-solid fa-shield-halved"></i> Clans
+          </button>
+          <button class="topbar-nav-link" id="navFeedTab" onclick="openSocialFeed()">
+            <i class="fa-solid fa-globe"></i> Community Feed
+          </button>
+          <button class="topbar-nav-link" id="navProfilesTab" onclick="openProfilesView()">
+            <i class="fa-solid fa-users"></i> Find Gamers
+          </button>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <div class="topbar-badge-pill">
+          <span class="pulse-dot"></span>
+          <span id="globalOnlineCount">5 GAMERS ONLINE</span>
+        </div>
+
+        <button class="btn-header-cta" onclick="startMatchmaking()">
+          <i class="fa-solid fa-bolt"></i> Quick Match
+        </button>
+
+        <div class="position-relative">
+          <button class="topbar-action-icon" id="topbarNotifBtn" title="Squad Notifications" onclick="toggleSquadNotifDropdown(event)">
+            <i class="fa-regular fa-bell"></i>
+            <span class="notif-badge-count d-none" id="squadNotifCount">0</span>
+          </button>
+          
+          <!-- Squad Notifications Dropdown Menu -->
+          <div class="squad-notif-dropdown" id="squadNotifDropdown">
+            <div class="squad-notif-dropdown-header">
+              <span class="fw-bold text-white small"><i class="fa-solid fa-users-gear text-purple me-1"></i> SQUAD JOIN REQUESTS</span>
+              <span class="badge bg-dark border border-secondary text-secondary" id="notifDropdownBadge">0 Pending</span>
+            </div>
+            <div class="squad-notif-dropdown-body" id="squadNotifList">
+              <div class="squad-notif-dropdown-empty">
+                <i class="fa-solid fa-bell-slash fs-4 mb-2 d-block opacity-50"></i>
+                No pending squad requests.<br>When gamers request to join your squads, they'll appear here!
+              </div>
+            </div>
+            <div class="p-2 border-top border-secondary border-opacity-25 bg-dark d-flex justify-content-between align-items-center">
+              <button class="btn btn-sm btn-outline-secondary rounded-pill py-1 px-3 small" onclick="simulateTestSquadRequest()">
+                <i class="fa-solid fa-vial me-1"></i> Test Request
+              </button>
+              <button class="btn btn-sm text-secondary small p-0 border-0 bg-transparent" onclick="clearAllNotifications()">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <button class="topbar-action-icon" title="Comms & Voice Settings" onclick="toggleVoiceMute()">
+          <i class="fa-solid fa-headphones" id="topbarHeadphoneIcon"></i>
+        </button>
+
+        <button class="topbar-action-icon" title="Account Settings" onclick="handleUserIconClick()">
+          <i class="fa-solid fa-gear"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN 3-COLUMN LAYOUT -->
+    <div class="client-layout">
+      
+      <!-- ====================================================================
+           COLUMN 1: LEFT SIDEBAR (GAME NAVIGATION)
+           ==================================================================== -->
+      <aside class="left-sidebar">
+        <!-- Top 'Home' Icon -->
+        <button class="nav-icon-btn active" id="sideNavHome" title="Home Dashboard" onclick="goHome(event)">
+          <i class="fa-solid fa-house"></i>
+          <span class="tooltip-text">Home Dashboard</span>
+        </button>
+
+        <div class="sidebar-separator"></div>
+
+        <!-- Vertical Stack of 4-5 Minimalist Game Icons -->
+        <div class="sidebar-scroll-games">
+          <!-- Game 1: Valorant -->
+          <button class="nav-icon-btn" id="gameNav-Valorant" onclick="selectGame('Valorant')">
+            <div class="game-icon-badge game-badge-valo">
+              <i class="fa-solid fa-crosshairs"></i>
+            </div>
+            <span class="tooltip-text">Valorant</span>
+          </button>
+
+          <!-- Game 2: League of Legends -->
+          <button class="nav-icon-btn" id="gameNav-League" onclick="selectGame('League of Legends')">
+            <div class="game-icon-badge game-badge-lol">
+              <i class="fa-solid fa-khanda"></i>
+            </div>
+            <span class="tooltip-text">League of Legends</span>
+          </button>
+
+          <!-- Game 3: Counter-Strike 2 -->
+          <button class="nav-icon-btn" id="gameNav-CS" onclick="selectGame('CS:GO 2')">
+            <div class="game-icon-badge game-badge-cs">
+              <i class="fa-solid fa-bomb"></i>
+            </div>
+            <span class="tooltip-text">Counter-Strike 2</span>
+          </button>
+
+          <!-- Game 4: Apex Legends -->
+          <button class="nav-icon-btn" id="gameNav-Apex" onclick="selectGame('Mobile Legends')">
+            <div class="game-icon-badge game-badge-apex">
+              <i class="fa-solid fa-jet-fighter"></i>
+            </div>
+            <span class="tooltip-text">Apex Legends</span>
+          </button>
+
+          <!-- Game 5: Cyberpunk / Overwatch 2 -->
+          <button class="nav-icon-btn" id="gameNav-OW" onclick="selectGame('PUBG Mobile')">
+            <div class="game-icon-badge game-badge-ow">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <span class="tooltip-text">Overwatch 2 / PUBG</span>
+          </button>
+        </div>
+
+        <div class="sidebar-separator"></div>
+
+        <!-- Bottom Utility Icons -->
+        <div class="sidebar-bottom">
+          <button class="nav-icon-btn" title="Add Game / Connect Library" onclick="showNotificationToast('Game Library scan: 5 games detected!')">
+            <i class="fa-solid fa-plus"></i>
+            <span class="tooltip-text">Add Game</span>
+          </button>
+          <button class="nav-icon-btn" id="sideNavProfile" title="My Profile" onclick="handleUserIconClick()">
+            <i class="fa-solid fa-circle-user"></i>
+            <span class="tooltip-text">User Profile</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- ====================================================================
+           COLUMN 2: CENTER MAIN AREA (THE HOME PAGE & VIEWS)
+           ==================================================================== -->
+      <main class="center-main-area" id="mainScrollArea">
+        
+        <!-- ---------------------------------------------------------------
+             HOME VIEW (Primary Center Dashboard)
+             --------------------------------------------------------------- -->
+        <section id="home-view" class="app-view active-view">
+          
+          <!-- Top Clean "Home" Heading Row -->
+          <div class="home-heading-row">
+            <div class="heading-left">
+              <h1 class="home-title">Home</h1>
+              <div class="home-subtitle-tag">
+                <span class="live-pill"><span class="pulse-dot"></span> MATCHMAKING ACTIVE</span>
+                <span>• Global multiplayer matchmaking operational across NA, EU, and Asia</span>
+              </div>
+            </div>
+            <div class="heading-actions">
+              <button class="btn-glass-subtle" onclick="openCreateLobbyModal()">
+                <i class="fa-solid fa-plus text-primary"></i> Create Lobby
+              </button>
+              <button class="btn-glass-subtle" onclick="refreshLobbies()">
+                <i class="fa-solid fa-rotate-right"></i> Refresh
+              </button>
+            </div>
+          </div>
+
+          <!-- Large, Prominent "Hero Banner" Card (Rounded 16px, Split 2 Halves) -->
+          <div class="hero-banner-card">
+            
+            <!-- Left Side of Banner: Bold typography & "Find a Match" CTA -->
+            <div class="hero-banner-left">
+              <div class="hero-tag-badge">
+                <i class="fa-solid fa-bolt"></i> NEXT-GEN SQUAD FINDER
+              </div>
+              <h2 class="hero-title">
+                Welcome to <span class="hero-title-highlight">Game Mate</span>
+              </h2>
+              <p class="hero-subtitle">
+                Find your ultimate squad. Stop playing solo and connect with players on your level. Ranked matchmaking, mic-verified teammates, zero toxic tolerance.
+              </p>
+              
+              <div class="hero-features-list">
+                <div class="hero-feat-item">
+                  <i class="fa-solid fa-circle-check"></i> Rank-Verified
+                </div>
+                <div class="hero-feat-item">
+                  <i class="fa-solid fa-circle-check"></i> Low Latency
+                </div>
+                <div class="hero-feat-item">
+                  <i class="fa-solid fa-circle-check"></i> Instant Voice Comms
+                </div>
+              </div>
+
+              <div class="hero-actions-group">
+                <button class="btn-cta-find-match" onclick="startMatchmaking()">
+                  <i class="fa-solid fa-crosshairs"></i> Find a Match
+                </button>
+                <button class="btn-cta-secondary" onclick="scrollToLobbies()">
+                  <i class="fa-solid fa-users-viewfinder"></i> Browse Lobbies
+                </button>
+              </div>
+            </div>
+
+            <!-- Right Side of Banner: Action-Packed Esports/Gaming GIF with CSS Gradient Fade -->
+            <div class="hero-banner-right">
+              <img 
+                src="https://media.giphy.com/media/3o7aD2saalEvTehEXm/giphy.gif" 
+                alt="Action Gaming & Esports Setup" 
+                class="hero-looping-gif"
+                onerror="this.src='https://media.giphy.com/media/l41YcGT5ShJa0nCM8/giphy.gif'"
+              >
+              <!-- CSS Gradient fade blending into warmer dark card background -->
+              <div class="hero-banner-overlay-fade"></div>
+              <div class="hero-gif-badge">
+                <i class="fa-solid fa-gamepad"></i> ESPORTS ARENA // LIVE ACTION
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Below Hero Banner: "Top Clans & Syndicates" Section -->
+          <section class="trending-lobbies-section" id="trendingLobbiesSection">
+            
+            <div class="section-header-row">
+              <div class="section-title-wrap">
+                <h3 class="section-title"><i class="fa-solid fa-shield-halved me-2" style="color: var(--accent-purple);"></i>Top Clans & Syndicates</h3>
+                <span class="badge-counter" id="activeLobbiesCount">Clans Active</span>
+              </div>
+
+              <!-- Action buttons to view or create clans -->
+              <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-sm btn-outline-light rounded-pill px-3" onclick="openClansView()">
+                  <i class="fa-solid fa-compass me-1"></i> Clan Directory
+                </button>
+                <button class="btn btn-sm btn-cta-create-clan rounded-pill px-3 fw-bold text-white shadow-sm" onclick="openCreateClanModal()">
+                  <i class="fa-solid fa-crown text-warning me-1"></i> Create Clan
+                </button>
+              </div>
+            </div>
+
+            <!-- 3-Column Grid of 16px Rounded Cards -->
+            <div class="lobbies-3col-grid" id="lobbiesGrid">
+              
+              <!-- Card 1: Valorant -->
+              <div class="lobby-card" data-game="Valorant" id="lobby-card-mock_lobby_1">
+                <div class="lobby-card-thumb-wrap">
+                  <img src="valo1.jpeg" alt="Valorant Lobby" class="lobby-card-thumb" onerror="this.src='https://img.redbull.com/images/c_fill,w_1200,h_630,g_auto,f_auto,q_auto/redbullcom/2020/6/5/cn87z2i626702y1sq4j0/valorant-key-art'">
+                  <div class="lobby-thumb-gradient"></div>
+                  <span class="card-tag-game">Valorant</span>
+                  <span class="card-tag-rank">Ascendant +</span>
+                </div>
+                <div class="lobby-card-body">
+                  <div class="lobby-meta-row">
+                    <span class="lobby-region"><i class="fa-solid fa-wifi"></i> NA East (21ms)</span>
+                    <span>Ranked 5v5</span>
+                  </div>
+                  <h4 class="lobby-card-title">Ascendant Push // Need Duelist & Smokes</h4>
+                  <p class="lobby-card-desc">Chill mature squad grinding for Immortal. Good comms only, mic required. Positive mentality only.</p>
+                  <div class="lobby-card-footer">
+                    <div class="lobby-slots-indicator">
+                      <div class="slots-pips">
+                        <span class="slot-pip filled"></span>
+                        <span class="slot-pip filled"></span>
+                        <span class="slot-pip filled"></span>
+                        <span class="slot-pip filled"></span>
+                        <span class="slot-pip"></span>
+                      </div>
+                      <span class="slots-text">4/5 Players</span>
+                    </div>
+                    <button class="btn-join-lobby" onclick="handleJoinSquadClick(this, 'mock_lobby_1', 'mock_host_1', 'Valorant', 'Ascendant Push')">
+                      <i class="fa-solid fa-user-plus"></i> Join Squad
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 2: CS:GO 2 -->
+              <div class="lobby-card" data-game="CS:GO 2" id="lobby-card-mock_lobby_2">
+                <div class="lobby-card-thumb-wrap">
+                  <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/730/header.jpg" alt="CS:GO 2 Lobby" class="lobby-card-thumb">
+                  <div class="lobby-thumb-gradient"></div>
+                  <span class="card-tag-game">CS:GO 2</span>
+                  <span class="card-tag-rank rank-gold">Faceit 8-10</span>
+                </div>
+                <div class="lobby-card-body">
+                  <div class="lobby-meta-row">
+                    <span class="lobby-region"><i class="fa-solid fa-wifi"></i> EU West (18ms)</span>
+                    <span>Competitive</span>
+                  </div>
+                  <h4 class="lobby-card-title">Premier 18k+ & FaceIt Scrims</h4>
+                  <p class="lobby-card-desc">Looking for reliable Entry Fragger or Support. Know your smoke lineups on Mirage and Inferno.</p>
+                  <div class="lobby-card-footer">
+                    <div class="lobby-slots-indicator">
+                      <div class="slots-pips">
+                        <span class="slot-pip filled"></span>
+                        <span class="slot-pip filled"></span>
+                        <span class="slot-pip filled"></span>
+                        <span class="slot-pip"></span>
+                        <span class="slot-pip"></span>
+                      </div>
+                      <span class="slots-text">3/5 Players</span>
+                    </div>
+                    <button class="btn-join-lobby" onclick="handleJoinSquadClick(this, 'mock_lobby_2', 'mock_host_2', 'CS:GO 2', 'Premier Scrims')">
+                      <i class="fa-solid fa-user-plus"></i> Join Squad
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 3: League of Legends -->
+              <div class="lobby-card" data-game="League of Legends" id="lobby-card-mock_lobby_3">
+                <div class="lobby-card-thumb-wrap">
+                  <img src="lol.jpg" alt="League of Legends Lobby" class="lobby-card-thumb" onerror="this.src='https://cdn.vox-cdn.com/uploads/chorus_image/image/57523919/LoL_2017_Key_Art.0.jpg'">
+                  <div class="lobby-thumb-gradient"></div>
+                  <span class="card-tag-game">League</span>
+                  <span class="card-tag-rank rank-cyan">Emerald +</span>
+                </div>
+                <div class="lobby-card-body">
+                  <div class="lobby-meta-row">
+                    <span class="lobby-region"><i class="fa-solid fa-wifi"></i> NA (34ms)</span>
+                    <span>Clash Tournament</span>
+                  </div>
+                  <h4 class="lobby-card-title">Weekend Clash // LF Strong Jungle & Support</h4>
+                  <p class="lobby-card-desc">Tier 2 Clash squad locking in roster. Discord comms required. Practicing scrims tonight at 8 PM.</p>
+                  <div class="lobby-card-footer">
+                    <div class="lobby-slots-indicator">
+                      <div class="slots-pips">
+                        <span class="slot-pip filled"></span>
+                        <span class="slot-pip filled"></span>
+                        <span class="slot-pip filled"></span>
+                        <span class="slot-pip"></span>
+                        <span class="slot-pip"></span>
+                      </div>
+                      <span class="slots-text">3/5 Players</span>
+                    </div>
+                    <button class="btn-join-lobby" onclick="handleJoinSquadClick(this, 'mock_lobby_3', 'mock_host_3', 'League of Legends', 'Clash Tournament')">
+                      <i class="fa-solid fa-user-plus"></i> Join Squad
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 4: Apex Legends -->
+              <div class="lobby-card" data-game="Apex Legends" id="lobby-card-mock_lobby_4">
+                <div class="lobby-card-thumb-wrap">
+                  <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/1172470/header.jpg" alt="Apex Legends Lobby" class="lobby-card-thumb">
+                  <div class="lobby-thumb-gradient"></div>
+                  <span class="card-tag-game">Apex Legends</span>
+                  <span class="card-tag-rank rank-crimson">Diamond 2+</span>
+                </div>
+                <div class="lobby-card-body">
+                  <div class="lobby-meta-row">
+                    <span class="lobby-region"><i class="fa-solid fa-wifi"></i> US Central (26ms)</span>
+                    <span>Ranked Trios</span>
+                  </div>
+                  <h4 class="lobby-card-title">Master Rank Push // Need Aggro IGL</h4>
+                  <p class="lobby-card-desc">Running Conduit / Catalyst comp. Need 1 smart fragger who plays for end game and respects callouts.</p>
+                  <div class="lobby-card-footer">
+                    <div class="lobby-slots-indicator">
+                      <div class="slots-pips">
+                        <span class="slot-pip filled"></span>
+                        <span class="slot-pip filled"></span>
+                        <span class="slot-pip"></span>
+                      </div>
+                      <span class="slots-text">2/3 Players</span>
+                    </div>
+                    <button class="btn-join-lobby" onclick="handleJoinSquadClick(this, 'mock_lobby_4', 'mock_host_4', 'Apex Legends', 'Master Push')">
+                      <i class="fa-solid fa-user-plus"></i> Join Squad
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 5: Valorant Casual / Swiftplay -->
+              <div class="lobby-card" data-game="Valorant" id="lobby-card-mock_lobby_5">
+                <div class="lobby-card-thumb-wrap">
+                  <img src="valo.jpg" alt="Valorant Chill" class="lobby-card-thumb" onerror="this.src='valo1.jpeg'">
+                  <div class="lobby-thumb-gradient"></div>
+                  <span class="card-tag-game">Valorant</span>
+                  <span class="card-tag-rank">All Ranks</span>
+                </div>
+                <div class="lobby-card-body">
+                  <div class="lobby-meta-row">
+                    <span class="lobby-region"><i class="fa-solid fa-wifi"></i> Global (28ms)</span>
+                    <span>Casual / Fun</span>
+                  </div>
+                  <h4 class="lobby-card-title">Late Night Swiftplay & Unrated Fun</h4>
+                  <p class="lobby-card-desc">No tilt, no toxicity. Just leveling battlepass and trying funny agent synergies. Come chill with us!</p>
+                  <div class="lobby-card-footer">
+                    <div class="lobby-slots-indicator">
+                      <div class="slots-pips">
+                        <span class="slot-pip filled"></span>
+                        <span class="slot-pip filled"></span>
+                        <span class="slot-pip"></span>
+                        <span class="slot-pip"></span>
+                        <span class="slot-pip"></span>
+                      </div>
+                      <span class="slots-text">2/5 Players</span>
+                    </div>
+                    <button class="btn-join-lobby" onclick="handleJoinSquadClick(this, 'mock_lobby_5', 'mock_host_5', 'Valorant', 'Late Night Swiftplay')">
+                      <i class="fa-solid fa-user-plus"></i> Join Squad
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 6: Rainbow Six / Tactical -->
+              <div class="lobby-card" data-game="PUBG Mobile" id="lobby-card-mock_lobby_6">
+                <div class="lobby-card-thumb-wrap">
+                  <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/578080/header.jpg" alt="PUBG Battle Royale" class="lobby-card-thumb">
+                  <div class="lobby-thumb-gradient"></div>
+                  <span class="card-tag-game">Battle Royale</span>
+                  <span class="card-tag-rank rank-gold">Crown +</span>
+                </div>
+                <div class="lobby-card-body">
+                  <div class="lobby-meta-row">
+                    <span class="lobby-region"><i class="fa-solid fa-wifi"></i> Asia / NA (35ms)</span>
+                    <span>Ranked Squads</span>
+                  </div>
+                  <h4 class="lobby-card-title">Erangel Chicken Dinner Squad</h4>
+                  <p class="lobby-card-desc">Competitive rotations, sniper spotter needed. Good audio headphones compulsory. Win-streak bonus.</p>
+                  <div class="lobby-card-footer">
+                    <div class="lobby-slots-indicator">
+                      <div class="slots-pips">
+                        <span class="slot-pip filled"></span>
+                        <span class="slot-pip filled"></span>
+                        <span class="slot-pip filled"></span>
+                        <span class="slot-pip"></span>
+                      </div>
+                      <span class="slots-text">3/4 Players</span>
+                    </div>
+                    <button class="btn-join-lobby" onclick="handleJoinSquadClick(this, 'mock_lobby_6', 'mock_host_6', 'PUBG Mobile', 'Erangel Squad')">
+                      <i class="fa-solid fa-user-plus"></i> Join Squad
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </section>
+
+        </section>
+
+        <!-- ---------------------------------------------------------------
+             CLANS VIEW (Clan Clubhouse, Voice Lounge, Roster & Directory)
+             --------------------------------------------------------------- -->
+        <section id="clans-view" class="app-view">
+          
+          <!-- SUB-VIEW 1: CLAN CLUBHOUSE (Active Clan Hub) -->
+          <div id="clanClubhouseContainer" class="d-none">
+            
+            <!-- Dynamic Themed Clan Hero Banner -->
+            <div class="clan-hero-banner mb-4" id="clanHeroBanner">
+              <div class="clan-banner-overlay"></div>
+              
+              <div class="clan-hero-content">
+                <div class="clan-emblem-wrap">
+                  <img id="clanEmblemImg" src="https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=150&auto=format&fit=crop&q=80" alt="Clan Emblem" class="clan-emblem-img">
+                  <span class="clan-theme-aura" id="clanThemeAura"></span>
+                </div>
+                
+                <div class="clan-hero-info">
+                  <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+                    <h1 class="clan-title mb-0" id="clanTitle">SHADOW LEGION</h1>
+                    <span class="clan-tag-badge" id="clanTagBadge">[SHDW]</span>
+                    <span class="clan-game-badge" id="clanGameBadge"><i class="fa-solid fa-crosshairs me-1"></i> Valorant</span>
+                  </div>
+                  
+                  <div class="clan-meta-row d-flex align-items-center flex-wrap gap-3 mb-2">
+                    <span class="clan-leader-pill" id="clanLeaderPill">
+                      <i class="fa-solid fa-crown text-warning"></i> Leader: <strong id="clanLeaderName">GhostRider</strong>
+                    </span>
+                    <span class="clan-members-stat">
+                      <i class="fa-solid fa-users me-1 text-secondary"></i> <span id="clanMemberCount">4</span> Members
+                    </span>
+                    <span class="clan-perk-badge" id="clanPerkBadge">
+                      <i class="fa-solid fa-bolt text-warning me-1"></i> Level 1 Syndicate
+                    </span>
+                  </div>
+
+                  <p class="clan-desc mb-2" id="clanDescription">Elite competitive syndicate focused on high-elo Valorant scrims.</p>
+                  
+                  <!-- Clan MOTD Announcement Banner -->
+                  <div class="clan-motd-banner" id="clanMotdWrap">
+                    <i class="fa-solid fa-bullhorn text-warning me-2"></i>
+                    <span id="clanMotdText">Welcome to the clan! Join our live voice lounge.</span>
+                  </div>
+                </div>
+
+                <!-- Right Side: Leader Actions & Member Options -->
+                <div class="clan-actions-col">
+                  <!-- LEADER CONTROL PANEL (Only visible to Clan Leader) -->
+                  <div class="leader-control-panel d-none" id="leaderControlPanel">
+                    <div class="leader-panel-header">
+                      <i class="fa-solid fa-crown text-warning me-1"></i> LEADER COMMANDS
+                    </div>
+                    <div class="leader-buttons-row">
+                      <button class="btn btn-sm btn-leader-action" onclick="openThemePickerModal()" title="Customize Clan Theme">
+                        <i class="fa-solid fa-palette text-warning"></i> Theme
+                      </button>
+                      <button class="btn btn-sm btn-leader-action position-relative" onclick="openClanRequestsModal()" title="Review Join Requests">
+                        <i class="fa-solid fa-user-clock text-info"></i> Requests
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" id="leaderRequestsBadge">0</span>
+                      </button>
+                      <button class="btn btn-sm btn-leader-action" onclick="openClanInviteModal()" title="Invite Gamers">
+                        <i class="fa-solid fa-user-plus text-success"></i> Invite
+                      </button>
+                      <button class="btn btn-sm btn-leader-action" onclick="promptClanMOTD()" title="Broadcast MOTD Announcement">
+                        <i class="fa-solid fa-bullhorn text-warning"></i> MOTD
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- General Clan Navigation & Member Buttons -->
+                  <div class="d-flex flex-wrap gap-2 justify-content-end mt-2">
+                    <button class="btn btn-sm btn-outline-light rounded-pill px-3" onclick="showClansDirectory()">
+                      <i class="fa-solid fa-compass me-1"></i> All Clans
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger rounded-pill px-3" id="btnLeaveClan" onclick="leaveCurrentClan()">
+                      <i class="fa-solid fa-arrow-right-from-bracket me-1"></i> Leave Clan
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- In-Clan Studio Voice Comms Bar -->
+            <div class="lobby-voice-bar mb-4 p-3 rounded-4 d-flex flex-wrap justify-content-between align-items-center gap-3" id="clanVoicePanel">
+              <div class="d-flex align-items-center gap-3">
+                <div class="voice-status-indicator-badge d-flex align-items-center gap-2 px-3 py-2 rounded-pill" id="clanVoiceStatusPill">
+                  <span class="pulse-dot" id="clanVoiceLivePulseDot" style="background: #ef4444;"></span>
+                  <span class="fw-bold small text-uppercase tracking-wider" id="clanVoiceStatusText">Voice Disconnected</span>
+                </div>
+                <div class="text-secondary small d-none d-md-block" id="clanVoiceParticipantCount">
+                  <i class="fa-solid fa-headset me-1 text-purple"></i> <span>0 in voice call</span>
+                </div>
+                <!-- Mini voice VU meter visualizer -->
+                <div class="voice-meter-wrap d-none" id="clanVoiceMeterWrap" title="Live Microphone Input Level">
+                  <div class="voice-meter-bar" id="clanVoiceMeterBar1"></div>
+                  <div class="voice-meter-bar" id="clanVoiceMeterBar2"></div>
+                  <div class="voice-meter-bar" id="clanVoiceMeterBar3"></div>
+                  <div class="voice-meter-bar" id="clanVoiceMeterBar4"></div>
+                  <div class="voice-meter-bar" id="clanVoiceMeterBar5"></div>
+                </div>
+              </div>
+
+              <div class="d-flex align-items-center gap-2">
+                <!-- Push to Talk Hint -->
+                <span class="badge bg-dark border border-secondary text-secondary d-none d-lg-inline-block py-2 px-3" id="clanPttHintBadge" title="Hold 'V' to talk">
+                  <i class="fa-solid fa-keyboard me-1 text-purple"></i> Push-to-Talk: <kbd class="bg-secondary text-white px-1">V</kbd>
+                </span>
+
+                <!-- Mute Mic Button -->
+                <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-2 fw-bold text-white d-none" id="clanVoiceMicBtn" onclick="toggleMic()" title="Mute/Unmute Mic">
+                  <i class="fa-solid fa-microphone me-1"></i> <span id="clanVoiceMicText">Mute</span>
+                </button>
+
+                <!-- Deafen Button -->
+                <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-2 fw-bold text-white d-none" id="clanVoiceDeafenBtn" onclick="toggleDeafen()" title="Deafen/Undeafen Sound">
+                  <i class="fa-solid fa-headphones me-1"></i> <span id="clanVoiceDeafenText">Deafen</span>
+                </button>
+
+                <!-- Join / Leave Voice Room Button -->
+                <button class="btn btn-sm rounded-pill px-4 py-2 fw-bold text-white shadow-sm" id="btnToggleClanVoiceRoom" onclick="toggleClanVoiceRoom()" style="background: var(--accent-purple);">
+                  <i class="fa-solid fa-phone me-2"></i> Join Clan Voice
+                </button>
+              </div>
+            </div>
+
+            <!-- Two-Column Clan Workspace: Roster + Live Chat -->
+            <div class="clan-dual-grid">
+              <!-- Left Column: Clan Roster -->
+              <div class="glass-box-panel">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h5 class="fw-bold text-white mb-0">
+                    <i class="fa-solid fa-users me-2 text-warning"></i> Clan Roster
+                  </h5>
+                  <span class="badge bg-dark border border-secondary text-secondary" id="clanRosterCountBadge">1 Member</span>
+                </div>
+                <div id="clanMembersContainer" class="clan-members-list">
+                  <!-- Populated dynamically via renderClanMembers() -->
+                </div>
+              </div>
+
+              <!-- Right Column: Clan Real-Time Comms Chat -->
+              <div class="chat-room-container">
+                <div class="chat-room-header" id="clanChatHeader">
+                  <i class="fa-solid fa-shield-halved text-purple me-2"></i> CLAN COMMS CHAT
+                </div>
+                <div class="chat-room-messages" id="clanChatMessages">
+                  <!-- Populated dynamically via loadClanChat() -->
+                </div>
+                <form class="chat-room-input-row" onsubmit="sendClanMessage(event)">
+                  <div class="input-group">
+                    <input type="text" id="clanMsgInput" class="chat-room-input" placeholder="Type a message to clan squad..." required>
+                    <button type="submit" class="btn-send-chat" title="Send Message">
+                      <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- SUB-VIEW 2: CLANS DIRECTORY (Browse, Request, Create) -->
+          <div id="clanDirectoryContainer">
+            <div class="clan-directory-header mb-4">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                  <span class="badge bg-dark border border-secondary text-purple px-3 py-1 mb-2 fw-bold text-uppercase tracking-wider">
+                    <i class="fa-solid fa-shield-halved me-1"></i> Esports Syndicates & Clans
+                  </span>
+                  <h2 class="home-title mb-1">Clans Directory</h2>
+                  <p class="text-secondary small mb-0">Join an active clan or create your own to lead your team to victory</p>
+                </div>
+                <div class="d-flex gap-2">
+                  <button class="btn btn-outline-light rounded-pill px-3 py-2 d-none" id="btnBackToMyClan" onclick="backToMyClan()">
+                    <i class="fa-solid fa-house-chimney me-2"></i> My Clan
+                  </button>
+                  <button class="btn btn-cta-create-clan rounded-pill px-4 py-2 fw-bold text-white shadow" onclick="openCreateClanModal()">
+                    <i class="fa-solid fa-crown text-warning me-2"></i> Create a Clan
+                  </button>
+                </div>
+              </div>
+
+              <!-- Search & Filter Controls -->
+              <div class="row g-3 mt-2 align-items-center">
+                <div class="col-md-6">
+                  <div class="social-search-input-box py-2 px-3">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" class="social-search-input" id="clanSearchInput" placeholder="Search clan by name or tag..." oninput="filterClans(this.value)">
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="filter-pills-wrap justify-content-md-end">
+                    <button class="filter-pill active" onclick="filterClansByGame('all', this)">All Games</button>
+                    <button class="filter-pill" onclick="filterClansByGame('Valorant', this)">Valorant</button>
+                    <button class="filter-pill" onclick="filterClansByGame('CS:GO 2', this)">CS:GO 2</button>
+                    <button class="filter-pill" onclick="filterClansByGame('League of Legends', this)">LoL</button>
+                    <button class="filter-pill" onclick="filterClansByGame('Apex Legends', this)">Apex</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pending Invitations Received Section (if any) -->
+            <div id="pendingClanInvitesSection" class="mb-4 d-none">
+              <h5 class="fw-bold text-white mb-3">
+                <i class="fa-solid fa-envelope-open-text text-warning me-2"></i> Pending Clan Invitations
+              </h5>
+              <div id="clanInvitesGrid" class="row g-3">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+
+            <!-- Clans Grid -->
+            <div id="clansGrid" class="row g-4">
+              <!-- Dynamically populated via renderClansGrid() -->
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ---------------------------------------------------------------
+             COMMUNITY SOCIAL FEED VIEW
+             --------------------------------------------------------------- -->
+        <section id="social-view" class="app-view">
+          <div class="feed-header-bar">
+            <div>
+              <h2 class="home-title mb-1">Global Community Feed</h2>
+              <p class="text-secondary small mb-0">Share your clutch clips, ace highlights, and game updates</p>
+            </div>
+            <button class="btn-cta-find-match" data-bs-toggle="modal" data-bs-target="#createPostModal">
+              <i class="fa-solid fa-cloud-arrow-up me-2"></i> Share Clip / Post
+            </button>
+          </div>
+
+          <div class="feed-stream-container">
+            <div id="feedContainer"></div>
+          </div>
+
+          <!-- Floating button to post -->
+          <button class="btn-floating-create" data-bs-toggle="modal" data-bs-target="#createPostModal" title="Share Clip / Post">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+          </button>
+        </section>
+
+        <!-- ---------------------------------------------------------------
+             FIND GAMERS / PROFILES VIEW
+             --------------------------------------------------------------- -->
+        <section id="profiles-view" class="app-view">
+          <div class="mb-4 text-center">
+            <h2 class="home-title mb-1">Discover Gamers</h2>
+            <p class="text-secondary small">Search and connect with players across Valorant, LoL, CS2, and more</p>
+            <div class="row justify-content-center mt-3">
+              <div class="col-md-6">
+                <div class="social-search-input-box py-2 px-3">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                  <input type="text" class="social-search-input" placeholder="Search by username, rank, or playstyle..." onkeyup="searchUsers(this.value)">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="profilesGrid" class="row g-4"></div>
+        </section>
+
+      </main>
+
+      <!-- ====================================================================
+           COLUMN 3: RIGHT SIDEBAR (SOCIAL PANEL)
+           ==================================================================== -->
+      <aside class="right-sidebar">
+        
+        <!-- At top: User Profile Block (Avatar, Username, Green 'Online' Dot) -->
+        <div class="social-profile-block">
+          <div class="profile-user-left" onclick="handleUserIconClick()">
+            <div class="profile-avatar-wrap">
+              <img 
+                id="myProfileAvatar" 
+                src="https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=150&auto=format&fit=crop&q=80" 
+                alt="My Avatar" 
+                class="profile-avatar-img"
+              >
+              <!-- Green 'Online' status dot -->
+              <span class="profile-status-dot"></span>
+            </div>
+            <div class="profile-info">
+              <span class="profile-username" id="myProfileUsername">Viper_Main</span>
+              <span class="profile-tagline" id="myProfileTagline">
+                <i class="fa-solid fa-circle" style="font-size: 6px;"></i> Online • Ready
+              </span>
+            </div>
+          </div>
+
+          <button class="btn-profile-edit" title="Edit Profile & Settings" onclick="handleUserIconClick()">
+            <i class="fa-solid fa-ellipsis-vertical"></i>
+          </button>
+        </div>
+
+        <!-- Sleek Search Bar with Search Icon -->
+        <div class="social-search-wrap">
+          <div class="social-search-input-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input 
+              type="text" 
+              class="social-search-input" 
+              id="friendsSearchInput" 
+              placeholder="Search friends..." 
+              oninput="filterFriends(this.value)"
+            >
+          </div>
+        </div>
+
+        <!-- Collapsible List of Friends Categorized by ONLINE and OFFLINE -->
+        <div class="social-friends-scroll">
+          
+          <!-- Section 1: ONLINE Category (Collapsible) -->
+          <div class="friends-category-header" onclick="toggleFriendCategory('online')">
+            <span class="category-title">
+              <i class="fa-solid fa-circle text-success" style="font-size: 8px;"></i>
+              ONLINE (<span id="onlineFriendsCount">5</span>)
+            </span>
+            <i class="fa-solid fa-chevron-down category-chevron" id="chevron-online"></i>
+          </div>
+
+          <div class="friends-list-container" id="friendsList-online">
+            <!-- Dynamically rendered via renderSocialSidebar() -->
+          </div>
+
+          <!-- Section 2: OFFLINE Category (Collapsible) -->
+          <div class="friends-category-header mt-2" onclick="toggleFriendCategory('offline')">
+            <span class="category-title">
+              <i class="fa-solid fa-circle text-secondary" style="font-size: 8px;"></i>
+              OFFLINE (<span id="offlineFriendsCount">0</span>)
+            </span>
+            <i class="fa-solid fa-chevron-down category-chevron" id="chevron-offline"></i>
+          </div>
+
+          <div class="friends-list-container" id="friendsList-offline">
+            <!-- Dynamically rendered via renderSocialSidebar() -->
+          </div>
+
+        </div>
+
+        <!-- Social Panel Bottom: Voice channel & Add Friend button -->
+        <div class="social-panel-bottom">
+          <div class="voice-status-bar">
+            <div class="voice-bar-info">
+              <i class="fa-solid fa-volume-high"></i>
+              <span id="voiceStatusText">Voice: Party Comms</span>
+            </div>
+            <div class="voice-controls">
+              <button class="voice-control-btn" id="voiceMicBtn" title="Toggle Microphone" onclick="toggleMic()">
+                <i class="fa-solid fa-microphone"></i>
+              </button>
+              <button class="voice-control-btn" id="voiceDeafenBtn" title="Deafen Audio" onclick="toggleDeafen()">
+                <i class="fa-solid fa-headphones"></i>
+              </button>
+            </div>
+          </div>
+
+          <button class="btn-add-friend-bar" onclick="promptAddFriend()">
+            <i class="fa-solid fa-user-plus" style="color: var(--accent-purple);"></i> Add Friend
+          </button>
+        </div>
+
+      </aside>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODALS & DIALOGS (16px Border-Radius, Dark Theme)
+       ======================================================================== -->
+  
+  <!-- 1. Interactive Matchmaking Radar Modal -->
+  <div class="modal fade" id="matchmakingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content dark-modal">
+        <div class="modal-header dark-modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold text-white"><i class="fa-solid fa-crosshairs me-2" style="color: var(--accent-purple);"></i> GAME MATE MATCHMAKING</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" onclick="cancelMatchmaking()"></button>
+        </div>
+        <div class="modal-body dark-modal-body text-center">
+          <div class="radar-circle-wrap">
+            <div class="radar-spinner"></div>
+            <i class="fa-solid fa-shield-halved radar-inner-icon"></i>
+          </div>
+          <h4 class="fw-bold text-white mb-1" id="matchmakingStatusText">Searching for Squad...</h4>
+          <p class="text-secondary small mb-3">Matching MMR, ping threshold: &lt; 25ms, voice-verified teammates</p>
+          <div class="d-flex justify-content-center gap-3 align-items-center mb-4">
+            <span class="badge bg-dark border border-secondary px-3 py-2 text-info fs-6" id="matchmakingTimer">00:14</span>
+            <span class="badge border px-3 py-2" style="background: rgba(138, 43, 226, 0.2); border-color: var(--accent-purple) !important; color: #d8b4fe;">Ranked 5v5</span>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-secondary w-50 rounded-pill" data-bs-dismiss="modal" onclick="cancelMatchmaking()">Cancel Queue</button>
+            <button class="btn w-50 rounded-pill fw-bold text-white" style="background: var(--accent-purple);" onclick="simulateMatchFound()">Instant Test Match</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Direct Message Live-Chat Modal (PocketBase Real-Time SSE) -->
+  <div class="modal fade" id="dmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content dark-modal shadow-lg border border-secondary border-opacity-25" style="border-radius: 16px; overflow: hidden;">
+        <div class="modal-header dark-modal-header d-flex align-items-center justify-content-between py-2 px-3 bg-dark border-bottom border-secondary border-opacity-25">
+          <div class="d-flex align-items-center gap-2 min-w-0">
+            <div class="position-relative">
+              <img id="dmFriendAvatar" src="" class="rounded-circle border border-primary" width="38" height="38" style="object-fit:cover;" onerror="this.src='https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=150&auto=format&fit=crop&q=80'">
+              <span id="dmFriendStatusDot" class="position-absolute bottom-0 end-0 rounded-circle bg-success border border-dark" style="width: 10px; height: 10px;"></span>
+            </div>
+            <div class="text-truncate">
+              <h6 class="mb-0 fw-bold text-white text-truncate" id="dmFriendName">Gamer</h6>
+              <small class="text-success fw-semibold" id="dmFriendStatus" style="font-size: 0.72rem;">Online</small>
+            </div>
+          </div>
+          
+          <div class="d-flex align-items-center gap-2">
+            <div class="dm-live-badge d-none d-sm-flex align-items-center gap-1 py-1 px-2 rounded-pill bg-success bg-opacity-10 border border-success border-opacity-25 text-success" style="font-size: 0.68rem; font-weight: 700; letter-spacing: 0.5px;">
+              <span class="pulse-dot" style="width: 6px; height: 6px; background: #10b981;"></span> LIVE COMMS
+            </div>
+            <button class="btn btn-sm btn-outline-secondary rounded-pill py-1 px-2 small text-light" id="dmViewProfileBtn" onclick="openProfileFromDm()" title="View Public Profile" style="font-size: 0.72rem;">
+              <i class="fa-solid fa-user me-1"></i> Profile
+            </button>
+            <button type="button" class="btn-close btn-close-white ms-1" data-bs-dismiss="modal"></button>
+          </div>
+        </div>
+
+        <div class="modal-body dark-modal-body p-0">
+          <div id="dmHistory" class="chat-room-messages dm-chat-scroll" style="height: 320px; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+            <div class="text-center py-4 text-secondary small">
+              <div class="spinner-border spinner-border-sm text-purple mb-2"></div>
+              <div>Connecting to live comms...</div>
+            </div>
+          </div>
+
+          <!-- Quick Game Whisper Chips -->
+          <div class="dm-quick-chips-wrap px-3 py-2 border-top border-secondary border-opacity-10 bg-dark d-flex gap-1 overflow-x-auto">
+            <button type="button" class="quick-dm-chip" onclick="insertQuickDm('Yo! Down to squad up for ranked?')">🎯 Squad up?</button>
+            <button type="button" class="quick-dm-chip" onclick="insertQuickDm('Need +1 right now for competitive!')">🔥 Need +1</button>
+            <button type="button" class="quick-dm-chip" onclick="insertQuickDm('What rank are you grinding?')">🏆 Rank?</button>
+            <button type="button" class="quick-dm-chip" onclick="insertQuickDm('Add me on Discord!')">💬 Discord</button>
+          </div>
+
+          <form class="chat-room-input-row border-top border-secondary border-opacity-25" onsubmit="sendDirectMessage(event)">
+            <input type="text" id="dmInput" class="chat-room-input" placeholder="Send encrypted whisper message..." autocomplete="off" required>
+            <button type="submit" class="btn-send-chat" id="dmSendBtn" title="Send Message">
+              <i class="fa-solid fa-paper-plane"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Create Custom Lobby Modal -->
+  <div class="modal fade" id="createLobbyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content dark-modal">
+        <div class="modal-header dark-modal-header">
+          <h5 class="modal-title fw-bold text-white"><i class="fa-solid fa-plus-circle me-2" style="color: var(--accent-purple);"></i> CREATE CUSTOM LOBBY</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body dark-modal-body">
+          <div class="mb-3">
+            <label class="form-label text-secondary small fw-bold">GAME TITLE</label>
+            <select class="form-select bg-dark text-white border-secondary" id="lobbyGameSelect">
+              <option value="Valorant">Valorant</option>
+              <option value="CS:GO 2">Counter-Strike 2</option>
+              <option value="League of Legends">League of Legends</option>
+              <option value="Apex Legends">Apex Legends</option>
+              <option value="PUBG Mobile">PUBG / Battle Royale</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label text-secondary small fw-bold">LOBBY TITLE</label>
+            <input type="text" class="form-control bg-dark text-white border-secondary" id="lobbyTitleInput" placeholder="e.g., Diamond Push 5-Stack | Need Smokes">
+          </div>
+          <div class="row mb-3">
+            <div class="col-6">
+              <label class="form-label text-secondary small fw-bold">MINIMUM RANK</label>
+              <select class="form-select bg-dark text-white border-secondary" id="lobbyRankSelect">
+                <option>Any Rank / Casual</option>
+                <option>Gold +</option>
+                <option>Platinum +</option>
+                <option selected>Diamond +</option>
+                <option>Ascendant +</option>
+                <option>Immortal / Radiant</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label text-secondary small fw-bold">MAX SQUAD SIZE</label>
+              <select class="form-select bg-dark text-white border-secondary" id="lobbySlotsSelect">
+                <option>2 Players (Duo)</option>
+                <option>3 Players (Trio)</option>
+                <option selected>5 Players (Full Stack)</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-4">
+            <label class="form-label text-secondary small fw-bold">DESCRIPTION & REQUIREMENTS</label>
+            <textarea class="form-control bg-dark text-white border-secondary" id="lobbyDescInput" rows="2" placeholder="Mic required, positive mindset, good callouts..."></textarea>
+          </div>
+          <button class="btn w-100 rounded-pill py-2 fw-bold text-white" style="background: linear-gradient(135deg, var(--accent-purple), var(--accent-crimson));" onclick="confirmCreateLobby()">
+            <i class="fa-solid fa-rocket me-2"></i> LAUNCH LOBBY
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Create Community Post Modal (Drag-and-Drop Video/Image Clips) -->
+  <div class="modal fade" id="createPostModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content dark-modal border-0 shadow-lg" style="background: #18181f; border: 1px solid rgba(255, 255, 255, 0.12) !important;">
+        <div class="modal-header dark-modal-header border-bottom border-secondary border-opacity-25 pb-3">
+          <div class="d-flex align-items-center gap-2">
+            <div class="brand-icon-wrapper" style="width: 34px; height: 34px; font-size: 15px;">
+              <i class="fa-solid fa-cloud-arrow-up text-white"></i>
+            </div>
+            <div>
+              <h5 class="modal-title fw-bold text-white mb-0" style="letter-spacing: 0.5px;">CREATE SQUAD POST</h5>
+              <div class="text-secondary" style="font-size: 0.75rem;">Share clips, clutch plays, screenshots & recruit teammates</div>
+            </div>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        
+        <div class="modal-body dark-modal-body p-4">
+          <!-- Quick Caption Tags / Chips -->
+          <div class="mb-2">
+            <label class="form-label text-secondary small text-uppercase fw-bold mb-1" style="font-size: 0.72rem; letter-spacing: 0.5px;">Quick Tags</label>
+            <div class="d-flex flex-wrap gap-2 mb-2">
+              <button type="button" class="post-tag-chip" onclick="insertPostTag('🔥 1v4 Clutch')">🔥 1v4 Clutch</button>
+              <button type="button" class="post-tag-chip" onclick="insertPostTag('🎯 Ace Highlight')">🎯 Ace Highlight</button>
+              <button type="button" class="post-tag-chip" onclick="insertPostTag('🏆 Rank Up')">🏆 Rank Up</button>
+              <button type="button" class="post-tag-chip" onclick="insertPostTag('🎮 LF Scrims')">🎮 LF Scrims</button>
+              <button type="button" class="post-tag-chip" onclick="insertPostTag('⚔️ LF Duo')">⚔️ LF Duo</button>
+            </div>
+          </div>
+
+          <!-- Caption Textarea -->
+          <div class="mb-3">
+            <label class="form-label text-secondary small text-uppercase fw-bold mb-1" style="font-size: 0.72rem; letter-spacing: 0.5px;">Caption / Details</label>
+            <textarea id="postCaption" class="form-control bg-dark text-white border-secondary" rows="3" placeholder="Describe your clutch play, clip, or message..."></textarea>
+          </div>
+
+          <!-- Drag and Drop Media Upload Box -->
+          <div class="mb-3">
+            <label class="form-label text-secondary small text-uppercase fw-bold mb-1" style="font-size: 0.72rem; letter-spacing: 0.5px;">Media File (Gameplay Clip or Screenshot)</label>
+            
+            <!-- Hidden native file input -->
+            <input type="file" id="postMediaFile" accept="image/jpeg,image/png,image/gif,image/webp,image/svg+xml,video/mp4,video/webm,video/quicktime,video/ogg" class="d-none">
+
+            <!-- Interactive Dropzone (Visible when no file selected) -->
+            <div id="postDropZone" class="post-drop-zone">
+              <div class="post-drop-content text-center py-4 px-3">
+                <div class="post-drop-icon-wrap mb-2">
+                  <i class="fa-solid fa-file-video post-drop-icon"></i>
+                </div>
+                <div class="fw-bold text-white mb-1" style="font-size: 0.95rem;">Drag & drop your gameplay clip or screenshot here</div>
+                <div class="text-secondary small mb-3">MP4, WebM, MOV, PNG, JPG, GIF (Up to 50MB)</div>
+                <button type="button" class="btn btn-sm px-3 py-1 rounded-pill fw-bold text-white shadow-sm" style="background: var(--accent-purple);" onclick="document.getElementById('postMediaFile').click()">
+                  <i class="fa-solid fa-folder-open me-1"></i> Browse Files
+                </button>
+              </div>
+            </div>
+
+            <!-- Media Preview Container (Visible once file selected) -->
+            <div id="postMediaPreviewContainer" class="post-media-preview-box d-none">
+              <div class="post-media-preview-content">
+                <!-- Video Preview -->
+                <video id="postPreviewVideo" class="post-preview-player d-none" controls playsinline muted loop></video>
+                <!-- Image Preview -->
+                <img id="postPreviewImage" class="post-preview-player d-none" alt="Clip preview">
+              </div>
+
+              <!-- Media details bar -->
+              <div class="post-media-details-bar d-flex justify-content-between align-items-center p-2 px-3 border-top border-secondary border-opacity-25 bg-dark">
+                <div class="d-flex align-items-center gap-2 overflow-hidden">
+                  <span id="postPreviewBadge" class="badge bg-purple text-white px-2 py-1" style="font-size: 0.7rem;">CLIP</span>
+                  <div class="text-truncate">
+                    <span id="postPreviewFileName" class="text-white small fw-bold d-block text-truncate" style="max-width: 280px;">clip.mp4</span>
+                    <span id="postPreviewFileSize" class="text-secondary small" style="font-size: 0.7rem;">12.4 MB</span>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1" onclick="clearPostMedia()">
+                  <i class="fa-solid fa-trash-can me-1"></i> Remove
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Upload Progress Bar (hidden by default) -->
+          <div class="progress mb-3 d-none" id="postUploadProgressWrap" style="height: 6px; background: rgba(255,255,255,0.08); border-radius: 4px;">
+            <div class="progress-bar progress-bar-striped progress-bar-animated" id="postUploadProgressBar" style="width: 100%; background: var(--accent-purple);"></div>
+          </div>
+
+          <!-- Submit Button -->
+          <button id="btnSubmitPost" onclick="createPost()" class="btn w-100 rounded-pill fw-bold py-2 text-white shadow-sm" style="background: var(--accent-purple);">
+            <i class="fa-solid fa-paper-plane me-2"></i> POST TO FEED
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. User Profile / Settings Modal (Optimized UI) -->
+  <div class="modal fade" id="profileModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content dark-modal border-0 shadow-lg" style="background: #1c1c22; border: 1px solid rgba(255, 255, 255, 0.12) !important;">
+        
+        <div class="modal-header dark-modal-header border-bottom border-secondary border-opacity-25 pb-3">
+          <div class="d-flex align-items-center gap-2">
+            <div class="brand-icon-wrapper" style="width: 34px; height: 34px; font-size: 15px;">
+              <i class="fa-solid fa-id-card"></i>
+            </div>
+            <div>
+              <h5 class="modal-title fw-bold text-white mb-0">PLAYER PASSPORT & PROFILE</h5>
+              <small class="text-secondary">Customize your gaming persona, peak rank, and games played</small>
+            </div>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body dark-modal-body p-4">
+          <div class="row g-4">
+            
+            <!-- Left Column: Avatar & Basic Stats -->
+            <div class="col-md-4 text-center border-end border-secondary border-opacity-25 pe-md-4">
+              <!-- Upload Avatar Wrapper -->
+              <div class="profile-avatar-edit-wrapper" onclick="document.getElementById('profileAvatarFileInput').click()" title="Click to upload profile picture">
+                <img id="displayAvatar" src="https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=150&auto=format&fit=crop&q=80" alt="Avatar Preview">
+                <div class="avatar-hover-overlay">
+                  <i class="fa-solid fa-camera fs-5"></i>
+                  <span>Upload</span>
+                </div>
+              </div>
+              
+              <!-- Hidden File Input for Avatar Upload -->
+              <input type="file" id="profileAvatarFileInput" accept="image/*" class="d-none" onchange="previewProfileAvatar(event)">
+
+              <h4 class="fw-bold text-white mb-0 text-truncate" id="displayUsername">Viper_Main</h4>
+              <p id="displayEmail" class="small mb-2 text-truncate" style="color: var(--accent-purple);">player@gamemate.gg</p>
+
+              <!-- Upload / URL Buttons -->
+              <div class="d-flex justify-content-center gap-2 mb-2">
+                <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-3" onclick="document.getElementById('profileAvatarFileInput').click()">
+                  <i class="fa-solid fa-cloud-arrow-up me-1 text-info"></i> Upload Pic
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2" onclick="toggleAvatarUrlInput()" title="Paste image URL">
+                  <i class="fa-solid fa-link"></i>
+                </button>
+              </div>
+
+              <!-- Collapsible Avatar URL Input -->
+              <div id="avatarUrlCollapse" class="d-none mb-2 text-start">
+                <label class="form-label text-secondary small fw-bold" style="font-size: 0.72rem;">OR IMAGE URL</label>
+                <input id="avatarInput" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="https://..." oninput="previewAvatarFromUrl(this.value)">
+              </div>
+
+              <!-- Selected File Feedback -->
+              <div id="avatarFileFeedback" class="small text-success mb-2 fw-bold d-none">
+                <i class="fa-solid fa-check me-1"></i> New photo selected
+              </div>
+
+              <!-- Peak Rank Badge Preview -->
+              <div class="bg-dark p-3 rounded-3 border border-secondary border-opacity-25 mt-3 text-start">
+                <span class="text-secondary small fw-bold d-block mb-1" style="font-size: 0.72rem; letter-spacing: 0.5px;">PEAK TIER BADGE</span>
+                <div class="peak-rank-badge w-100 justify-content-center" id="peakRankBadgeDisplay">
+                  <i class="fa-solid fa-trophy text-warning"></i>
+                  <span id="peakRankBadgeText">Diamond 2</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Peak Rank, Games Playing, Bio & Discord -->
+            <div class="col-md-8 ps-md-4">
+              
+              <!-- Row: Peak Rank & Discord -->
+              <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                  <label class="form-label text-secondary small fw-bold text-uppercase mb-1">
+                    <i class="fa-solid fa-medal text-warning me-1"></i> Peak Rank
+                  </label>
+                  <select id="rankInput" class="form-select bg-dark text-white border-secondary" onchange="updatePeakRankBadgeDisplay(this.value)">
+                    <optgroup label="Valorant">
+                      <option value="Radiant">Radiant (Top 500)</option>
+                      <option value="Immortal 3">Immortal 3</option>
+                      <option value="Immortal 2">Immortal 2</option>
+                      <option value="Immortal 1">Immortal 1</option>
+                      <option value="Ascendant 3">Ascendant 3</option>
+                      <option value="Ascendant 2">Ascendant 2</option>
+                      <option value="Ascendant 1">Ascendant 1</option>
+                      <option value="Diamond 3">Diamond 3</option>
+                      <option value="Diamond 2" selected>Diamond 2</option>
+                      <option value="Diamond 1">Diamond 1</option>
+                      <option value="Platinum 3">Platinum 3</option>
+                      <option value="Platinum 2">Platinum 2</option>
+                      <option value="Platinum 1">Platinum 1</option>
+                      <option value="Gold">Gold</option>
+                      <option value="Silver / Bronze">Silver / Bronze</option>
+                    </optgroup>
+                    <optgroup label="Counter-Strike 2 / Faceit">
+                      <option value="Faceit Level 10">Faceit Level 10</option>
+                      <option value="Faceit Level 8-9">Faceit Level 8-9</option>
+                      <option value="Global Elite">Global Elite</option>
+                      <option value="Premier 20,000+">Premier 20,000+</option>
+                    </optgroup>
+                    <optgroup label="League of Legends">
+                      <option value="Challenger">Challenger</option>
+                      <option value="Grandmaster">Grandmaster</option>
+                      <option value="Master">Master</option>
+                      <option value="Diamond / Emerald">Diamond / Emerald</option>
+                    </optgroup>
+                    <optgroup label="Other Competitives">
+                      <option value="Apex Predator">Apex Predator</option>
+                      <option value="Grandmaster (OW2)">Grandmaster (OW2)</option>
+                      <option value="Champion (R6)">Champion (R6)</option>
+                      <option value="Unranked / Casual">Unranked / Casual</option>
+                    </optgroup>
+                  </select>
+                </div>
+
+                <div class="col-sm-6">
+                  <label class="form-label text-secondary small fw-bold text-uppercase mb-1">
+                    <i class="fa-brands fa-discord text-info me-1"></i> Discord Handle
+                  </label>
+                  <input id="discordInput" class="form-control bg-dark text-white border-secondary" placeholder="e.g. viper#1337 or @viper">
+                </div>
+              </div>
+
+              <!-- Section: Games Playing -->
+              <div class="mb-3">
+                <label class="form-label text-secondary small fw-bold text-uppercase d-flex justify-content-between align-items-center mb-2">
+                  <span><i class="fa-solid fa-gamepad me-1" style="color: var(--accent-purple);"></i> Games Playing</span>
+                  <span class="text-secondary fw-normal" style="font-size: 0.72rem;">Click to toggle games</span>
+                </label>
+                <div class="game-chip-selector" id="profileGamesSelector">
+                  <span class="game-chip" data-game="Valorant" onclick="toggleGameChip(this)">
+                    <i class="fa-solid fa-check check-icon"></i> Valorant
+                  </span>
+                  <span class="game-chip" data-game="Counter-Strike 2" onclick="toggleGameChip(this)">
+                    <i class="fa-solid fa-check check-icon"></i> Counter-Strike 2
+                  </span>
+                  <span class="game-chip" data-game="League of Legends" onclick="toggleGameChip(this)">
+                    <i class="fa-solid fa-check check-icon"></i> League of Legends
+                  </span>
+                  <span class="game-chip" data-game="Apex Legends" onclick="toggleGameChip(this)">
+                    <i class="fa-solid fa-check check-icon"></i> Apex Legends
+                  </span>
+                  <span class="game-chip" data-game="Overwatch 2" onclick="toggleGameChip(this)">
+                    <i class="fa-solid fa-check check-icon"></i> Overwatch 2
+                  </span>
+                  <span class="game-chip" data-game="PUBG Mobile" onclick="toggleGameChip(this)">
+                    <i class="fa-solid fa-check check-icon"></i> PUBG Mobile
+                  </span>
+                  <span class="game-chip" data-game="Warzone" onclick="toggleGameChip(this)">
+                    <i class="fa-solid fa-check check-icon"></i> Warzone
+                  </span>
+                  <span class="game-chip" data-game="R6 Siege" onclick="toggleGameChip(this)">
+                    <i class="fa-solid fa-check check-icon"></i> R6 Siege
+                  </span>
+                  <span class="game-chip" data-game="Rocket League" onclick="toggleGameChip(this)">
+                    <i class="fa-solid fa-check check-icon"></i> Rocket League
+                  </span>
+                  <span class="game-chip" data-game="Fortnite" onclick="toggleGameChip(this)">
+                    <i class="fa-solid fa-check check-icon"></i> Fortnite
+                  </span>
+                </div>
+              </div>
+
+              <!-- Section: Bio & Playstyle -->
+              <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <label class="form-label text-secondary small fw-bold text-uppercase mb-0">
+                    <i class="fa-solid fa-quote-left text-warning me-1"></i> Bio & Playstyle
+                  </label>
+                  <span id="bioCharCounter" class="text-secondary small" style="font-size: 0.72rem;">0/300</span>
+                </div>
+                <textarea id="bioInput" class="form-control bg-dark text-white border-secondary mb-2" rows="3" maxlength="300" placeholder="Controller/Initiator main, good comms, active after 7 PM GMT. Grinding to Immortal..." oninput="updateBioCounter(this.value)"></textarea>
+                
+                <!-- Quick Bio Vibe Tags -->
+                <div class="d-flex flex-wrap gap-1 align-items-center">
+                  <span class="text-secondary small me-1" style="font-size: 0.7rem;">Quick tags:</span>
+                  <span class="vibe-pill" onclick="appendBioTag('🎯 Entry / Duelist')">+ Duelist</span>
+                  <span class="vibe-pill" onclick="appendBioTag('💨 Smokes / Controller')">+ Controller</span>
+                  <span class="vibe-pill" onclick="appendBioTag('🛡️ Support / Initiator')">+ Support</span>
+                  <span class="vibe-pill" onclick="appendBioTag('🧠 IGL / Caller')">+ IGL</span>
+                  <span class="vibe-pill" onclick="appendBioTag('🎙️ Mic On / Good Comms')">+ Good Comms</span>
+                  <span class="vibe-pill" onclick="appendBioTag('🔥 Ranked Grinder')">+ Ranked Grinder</span>
+                  <span class="vibe-pill" onclick="appendBioTag('☕ Chill / Non-toxic')">+ Chill / Non-toxic</span>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="d-flex gap-2">
+                <button id="btnSaveProfile" class="btn flex-grow-1 rounded-pill fw-bold py-2 text-white shadow" style="background: linear-gradient(135deg, var(--accent-purple), var(--accent-crimson));" onclick="saveExtraDetails()">
+                  <i class="fa-solid fa-floppy-disk me-2"></i> SAVE PROFILE
+                </button>
+                <button class="btn btn-outline-danger rounded-pill px-3 py-2" onclick="logout()" title="Logout">
+                  <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
+                </button>
+              </div>
+
+              <div id="profileSaveFeedback" class="mt-2 text-center small"></div>
+
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Public Profile View Modal -->
+  <div class="modal fade" id="publicProfileModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content dark-modal p-3">
+        <div class="modal-header dark-modal-header border-0 pb-0">
+          <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="row p-3">
+          <div class="col-md-5 text-center border-end border-secondary border-opacity-25">
+            <img id="publicAvatar" src="" class="rounded-circle shadow-lg mb-3 border border-2" width="100" height="100" style="object-fit:cover; border-color: var(--accent-purple) !important;">
+            <h3 class="fw-bold mb-0 text-white text-truncate" id="publicName">Gamer</h3>
+            <p class="text-secondary small" id="publicBio">Player bio...</p>
+            <div class="d-flex justify-content-center gap-3 mb-4">
+              <div class="profile-stat"><h5 class="mb-0 fw-bold" id="statFollowers">0</h5><small class="text-secondary">Followers</small></div>
+              <div class="profile-stat"><h5 class="mb-0 fw-bold" id="statFollowing">0</h5><small class="text-secondary">Following</small></div>
+            </div>
+            <button id="followBtn" class="btn rounded-pill px-5 py-2 w-100 mb-2 fw-bold text-white" style="background: var(--accent-purple);">Follow Player</button>
+            <button id="publicDmBtn" class="btn btn-outline-light rounded-pill px-4 py-2 w-100 mb-3 fw-bold" onclick="openDmFromPublicProfile()">
+              <i class="fa-solid fa-comment-dots text-purple me-2"></i> Message Gamer
+            </button>
+            <div class="bg-dark p-3 rounded text-start border border-secondary border-opacity-25">
+              <div class="d-flex justify-content-between border-bottom border-secondary border-opacity-25 pb-2 mb-2">
+                <span class="text-secondary">Peak Rank:</span> <span class="text-info fw-bold" id="publicRank">Unranked</span>
+              </div>
+              <div class="small text-secondary mb-1">Games Playing:</div>
+              <div id="publicGames" class="d-flex flex-wrap gap-1 mt-1"></div>
+            </div>
+          </div>
+          <div class="col-md-7">
+            <h5 class="fw-bold border-bottom border-secondary pb-2 text-white">Recent Highlights</h5>
+            <div id="userPostsContainer" style="max-height: 400px; overflow-y: auto;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       CLAN MODALS & LEADER CONTROLS
+       ======================================================================== -->
+  
+  <!-- Clan Modal 1: Create Clan (Become Leader) -->
+  <div class="modal fade" id="createClanModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content dark-modal p-3">
+        <div class="modal-header dark-modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold text-white">
+            <i class="fa-solid fa-crown text-warning me-2"></i> FOUND A NEW CLAN // BECOME LEADER
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body dark-modal-body">
+          <p class="text-secondary small mb-3">
+            As Clan Leader, you command the roster, accept or kick members, broadcast announcements (MOTD), and customize your clan's interactive visual theme.
+          </p>
+          <form id="createClanForm" onsubmit="handleCreateClanSubmit(event)">
+            <div class="row g-3 mb-3">
+              <div class="col-md-8">
+                <label class="form-label text-secondary small fw-bold text-uppercase mb-1">
+                  Clan Name <span class="text-danger">*</span>
+                </label>
+                <input type="text" id="newClanName" class="form-control bg-dark text-white border-secondary" placeholder="e.g. Apex Predators or Shadow Legion" required maxlength="30">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label text-secondary small fw-bold text-uppercase mb-1">
+                  Clan Tag <span class="text-danger">*</span> (3-5 chars)
+                </label>
+                <div class="input-group">
+                  <span class="input-group-text bg-dark border-secondary text-secondary">[</span>
+                  <input type="text" id="newClanTag" class="form-control bg-dark text-white border-secondary text-uppercase fw-bold" placeholder="SHDW" required maxlength="5" pattern="[A-Za-z0-9]{2,5}">
+                  <span class="input-group-text bg-dark border-secondary text-secondary">]</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label text-secondary small fw-bold text-uppercase mb-1">Primary Game</label>
+                <select id="newClanGame" class="form-select bg-dark text-white border-secondary">
+                  <option value="Valorant" selected>Valorant</option>
+                  <option value="CS:GO 2">Counter-Strike 2</option>
+                  <option value="League of Legends">League of Legends</option>
+                  <option value="Apex Legends">Apex Legends</option>
+                  <option value="PUBG Mobile">PUBG Mobile</option>
+                  <option value="Multi-Game">Multi-Game Syndicate</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label text-secondary small fw-bold text-uppercase mb-1">Clan Emblem Preset</label>
+                <select id="newClanAvatarSelect" class="form-select bg-dark text-white border-secondary" onchange="previewClanEmblem(this.value)">
+                  <option value="https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=150&auto=format&fit=crop&q=80">Shadow Dragon</option>
+                  <option value="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150&auto=format&fit=crop&q=80">Phoenix Flame</option>
+                  <option value="https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?w=150&auto=format&fit=crop&q=80">Cyber Samurai</option>
+                  <option value="https://images.unsplash.com/photo-1563089145-599997674d42?w=150&auto=format&fit=crop&q=80">Neon Skull</option>
+                  <option value="https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=150&auto=format&fit=crop&q=80">Viper Toxic</option>
+                  <option value="custom">Custom Image URL...</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mb-3 d-none" id="customClanAvatarRow">
+              <label class="form-label text-secondary small fw-bold text-uppercase mb-1">Custom Emblem Image URL</label>
+              <input type="url" id="newClanAvatarCustom" class="form-control bg-dark text-white border-secondary" placeholder="https://example.com/clan-emblem.png">
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label text-secondary small fw-bold text-uppercase mb-1">Clan Motto / Bio</label>
+              <textarea id="newClanDesc" class="form-control bg-dark text-white border-secondary" rows="2" maxlength="200" placeholder="Competitive team grinding scrims and tournaments. Mic required."></textarea>
+            </div>
+
+            <!-- Interactive Theme Selector -->
+            <div class="mb-4">
+              <label class="form-label text-secondary small fw-bold text-uppercase mb-2">
+                <i class="fa-solid fa-palette text-warning me-1"></i> Interactive Clan Theme Aura
+              </label>
+              <div class="clan-theme-picker-row" id="createThemePicker">
+                <div class="theme-option-card active" data-theme="purple" onclick="selectCreateClanTheme('purple', this)">
+                  <span class="theme-preview-dot theme-dot-purple"></span>
+                  <span class="theme-name">Cyber Violet</span>
+                </div>
+                <div class="theme-option-card" data-theme="emerald" onclick="selectCreateClanTheme('emerald', this)">
+                  <span class="theme-preview-dot theme-dot-emerald"></span>
+                  <span class="theme-name">Toxic Emerald</span>
+                </div>
+                <div class="theme-option-card" data-theme="crimson" onclick="selectCreateClanTheme('crimson', this)">
+                  <span class="theme-preview-dot theme-dot-crimson"></span>
+                  <span class="theme-name">Blood Crimson</span>
+                </div>
+                <div class="theme-option-card" data-theme="cyan" onclick="selectCreateClanTheme('cyan', this)">
+                  <span class="theme-preview-dot theme-dot-cyan"></span>
+                  <span class="theme-name">Abyssal Cyan</span>
+                </div>
+                <div class="theme-option-card" data-theme="gold" onclick="selectCreateClanTheme('gold', this)">
+                  <span class="theme-preview-dot theme-dot-gold"></span>
+                  <span class="theme-name">Solar Gold</span>
+                </div>
+              </div>
+              <input type="hidden" id="newClanTheme" value="purple">
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+              <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" id="btnSubmitCreateClan" class="btn rounded-pill px-4 py-2 fw-bold text-white shadow" style="background: linear-gradient(135deg, var(--accent-purple), var(--accent-crimson));">
+                <i class="fa-solid fa-crown text-warning me-2"></i> Create Clan & Become Leader
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clan Modal 2: Review Join Requests (Leader Only) -->
+  <div class="modal fade" id="clanRequestsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content dark-modal p-3">
+        <div class="modal-header dark-modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold text-white">
+            <i class="fa-solid fa-user-clock text-info me-2"></i> PENDING JOIN REQUESTS
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body dark-modal-body">
+          <p class="text-secondary small mb-3">Only the Clan Leader can accept or decline players requesting to join.</p>
+          <div id="clanRequestsList" class="d-flex flex-column gap-2" style="max-height: 380px; overflow-y: auto;">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clan Modal 3: Invite Gamers (Leader Only) -->
+  <div class="modal fade" id="clanInviteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content dark-modal p-3">
+        <div class="modal-header dark-modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold text-white">
+            <i class="fa-solid fa-user-plus text-success me-2"></i> RECRUIT GAMERS TO CLAN
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body dark-modal-body">
+          <p class="text-secondary small mb-3">Send official clan invitations to gamers across Game Mate.</p>
+          <div class="social-search-input-box py-2 px-3 mb-3">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" class="social-search-input" id="clanInviteSearch" placeholder="Search gamers by username or rank..." oninput="searchGamersToInvite(this.value)">
+          </div>
+          <div id="clanInviteGamersList" class="d-flex flex-column gap-2" style="max-height: 380px; overflow-y: auto;">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clan Modal 4: Theme Customizer (Leader Only) -->
+  <div class="modal fade" id="clanThemeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content dark-modal p-3">
+        <div class="modal-header dark-modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold text-white">
+            <i class="fa-solid fa-palette text-warning me-2"></i> CUSTOMIZE CLAN THEME
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body dark-modal-body">
+          <p class="text-secondary small mb-3">
+            Change your clan's visual atmosphere. The chosen theme transforms glowing borders, accents, aura badges, and headers for all members!
+          </p>
+          <div class="clan-theme-picker-row flex-column gap-2" id="leaderThemePickerList">
+            <div class="theme-option-card d-flex align-items-center justify-content-between p-3" data-theme="purple" onclick="applyLeaderThemeChange('purple')">
+              <div class="d-flex align-items-center gap-3">
+                <span class="theme-preview-dot theme-dot-purple"></span>
+                <span class="theme-name fw-bold text-white">Cyber Violet</span>
+              </div>
+              <span class="badge bg-dark border border-secondary text-secondary">Neon Pulse</span>
+            </div>
+            <div class="theme-option-card d-flex align-items-center justify-content-between p-3" data-theme="emerald" onclick="applyLeaderThemeChange('emerald')">
+              <div class="d-flex align-items-center gap-3">
+                <span class="theme-preview-dot theme-dot-emerald"></span>
+                <span class="theme-name fw-bold text-white">Toxic Emerald</span>
+              </div>
+              <span class="badge bg-dark border border-secondary text-secondary">Viper Biohazard</span>
+            </div>
+            <div class="theme-option-card d-flex align-items-center justify-content-between p-3" data-theme="crimson" onclick="applyLeaderThemeChange('crimson')">
+              <div class="d-flex align-items-center gap-3">
+                <span class="theme-preview-dot theme-dot-crimson"></span>
+                <span class="theme-name fw-bold text-white">Blood Crimson</span>
+              </div>
+              <span class="badge bg-dark border border-secondary text-secondary">Valorant Flame</span>
+            </div>
+            <div class="theme-option-card d-flex align-items-center justify-content-between p-3" data-theme="cyan" onclick="applyLeaderThemeChange('cyan')">
+              <div class="d-flex align-items-center gap-3">
+                <span class="theme-preview-dot theme-dot-cyan"></span>
+                <span class="theme-name fw-bold text-white">Abyssal Cyan</span>
+              </div>
+              <span class="badge bg-dark border border-secondary text-secondary">Electric Frost</span>
+            </div>
+            <div class="theme-option-card d-flex align-items-center justify-content-between p-3" data-theme="gold" onclick="applyLeaderThemeChange('gold')">
+              <div class="d-flex align-items-center gap-3">
+                <span class="theme-preview-dot theme-dot-gold"></span>
+                <span class="theme-name fw-bold text-white">Solar Gold</span>
+              </div>
+              <span class="badge bg-dark border border-secondary text-secondary">Esports Trophy</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. PocketBase Auth Modal (Separated Sign Up & Login Modules) -->
+  <div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content dark-modal text-center p-4">
+        
+        <!-- Header Branding -->
+        <div class="brand-icon-wrapper mx-auto mb-2" style="width: 48px; height: 48px; font-size: 22px;">
+          <i class="fa-solid fa-gamepad"></i>
+        </div>
+        <h4 class="fw-bold text-white mb-1 tracking-wide">GAME MATE CLIENT</h4>
+        <p class="text-secondary small mb-3">Squad matchmaking, gamer profiles & real-time presence</p>
+
+        <!-- Module Switcher Tabs -->
+        <div class="auth-nav-tabs mb-4" style="background: rgba(0, 0, 0, 0.45); padding: 4px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.12); display: flex; gap: 4px;">
+          <button type="button" id="tabBtnLogin" class="auth-nav-tab active" style="flex: 1; padding: 9px 16px; border: none; border-radius: 8px; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.5px; text-transform: uppercase; cursor: pointer; color: #ffffff;" onclick="switchAuthTab('login')">
+            <i class="fa-solid fa-right-to-bracket me-1"></i> Log In
+          </button>
+          <button type="button" id="tabBtnSignUp" class="auth-nav-tab" style="flex: 1; padding: 9px 16px; border: none; border-radius: 8px; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.5px; text-transform: uppercase; cursor: pointer; color: #a0a0a8;" onclick="switchAuthTab('signup')">
+            <i class="fa-solid fa-user-plus me-1"></i> Sign Up
+          </button>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MODULE 1: LOG IN                           -->
+        <!-- ========================================== -->
+        <div id="authLoginModule">
+          <!-- Google OAuth Sign In Button -->
+          <button type="button" class="btn google-auth-btn w-100 py-2 mb-3 fw-bold d-flex align-items-center justify-content-center gap-2 rounded-3 shadow-sm" style="color: #ffffff !important; background: #1f1f24; border: 1px solid rgba(255, 255, 255, 0.22); font-size: 0.95rem;" onclick="loginWithGoogle()">
+            <i class="fa-brands fa-google text-danger fs-5"></i> Continue with Google
+          </button>
+
+          <div class="auth-divider mb-3">
+            <span>OR SIGN IN WITH USERNAME / EMAIL</span>
+          </div>
+
+          <div class="mb-3 text-start">
+            <label class="form-label text-secondary small text-uppercase fw-bold mb-1">Username or Email</label>
+            <div class="input-group">
+              <span class="input-group-text bg-dark border-secondary text-secondary"><i class="fa-solid fa-user"></i></span>
+              <input type="text" id="loginIdentity" class="form-control bg-dark text-white border-secondary" placeholder="Username or email (e.g. GhostRider)" autocomplete="username" onkeydown="if(event.key==='Enter') handleCustomLogin()">
+            </div>
+          </div>
+
+          <div class="mb-3 text-start">
+            <label class="form-label text-secondary small text-uppercase fw-bold mb-1">Password</label>
+            <div class="input-group">
+              <span class="input-group-text bg-dark border-secondary text-secondary"><i class="fa-solid fa-lock"></i></span>
+              <input type="password" id="loginPassword" class="form-control bg-dark text-white border-secondary" placeholder="Enter password" autocomplete="current-password" onkeydown="if(event.key==='Enter') handleCustomLogin()">
+            </div>
+          </div>
+
+          <div id="loginFeedback" class="small mb-3 text-center" style="min-height: 22px;"></div>
+
+          <button id="loginSubmitBtn" type="button" class="btn w-100 py-2 fw-bold text-white shadow-sm mb-3" style="background: var(--accent-purple);" onclick="handleCustomLogin()">
+            <i class="fa-solid fa-right-to-bracket me-2"></i> Log In to Game Mate
+          </button>
+
+          <p class="text-secondary small mb-2">Need an account? <a href="#" class="fw-bold text-decoration-none" style="color: var(--accent-purple);" onclick="switchAuthTab('signup'); return false;">Create an Account</a></p>
+          <button type="button" class="btn btn-sm btn-outline-secondary w-100 rounded-pill py-1" data-bs-dismiss="modal">Continue as Guest</button>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MODULE 2: SIGN UP                          -->
+        <!-- ========================================== -->
+        <div id="authSignUpModule" class="d-none">
+          <!-- Google OAuth Quick Sign Up Button -->
+          <button type="button" class="btn google-auth-btn w-100 py-2 mb-3 fw-bold d-flex align-items-center justify-content-center gap-2 rounded-3 shadow-sm" style="color: #ffffff !important; background: #1f1f24; border: 1px solid rgba(255, 255, 255, 0.22); font-size: 0.95rem;" onclick="loginWithGoogle()">
+            <i class="fa-brands fa-google text-danger fs-5"></i> Quick Sign Up with Google
+          </button>
+
+          <div class="auth-divider mb-3">
+            <span>OR ENTER PERSONAL DETAILS</span>
+          </div>
+
+          <!-- Unique Username -->
+          <div class="mb-2 text-start">
+            <label class="form-label text-secondary small text-uppercase fw-bold mb-1">
+              Unique Gamer Tag / Username <span class="text-danger">*</span>
+            </label>
+            <div class="input-group">
+              <span class="input-group-text bg-dark border-secondary text-secondary">@</span>
+              <input type="text" id="signUpUsername" class="form-control bg-dark text-white border-secondary" placeholder="e.g. shadow_blade" autocomplete="username" oninput="checkUsernameAvailabilityDebounced()">
+              <span class="input-group-text bg-dark border-secondary text-secondary" id="usernameCheckStatusIcon">
+                <i class="fa-solid fa-circle-question"></i>
+              </span>
+            </div>
+            <div id="usernameAvailabilityFeedback" class="small mt-1 text-start" style="min-height: 16px; font-size: 11px;"></div>
+          </div>
+
+          <!-- Name -->
+          <div class="mb-2 text-start">
+            <label class="form-label text-secondary small text-uppercase fw-bold mb-1">Full Name <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text bg-dark border-secondary text-secondary"><i class="fa-solid fa-id-card"></i></span>
+              <input type="text" id="signUpName" class="form-control bg-dark text-white border-secondary" placeholder="e.g. Alex Rivers">
+            </div>
+          </div>
+
+          <!-- Age & Email Row -->
+          <div class="row g-2 mb-2">
+            <div class="col-4 text-start">
+              <label class="form-label text-secondary small text-uppercase fw-bold mb-1">Age <span class="text-danger">*</span></label>
+              <input type="number" id="signUpAge" class="form-control bg-dark text-white border-secondary" placeholder="21" min="10" max="100">
+            </div>
+            <div class="col-8 text-start">
+              <label class="form-label text-secondary small text-uppercase fw-bold mb-1">Email <span class="text-danger">*</span></label>
+              <input type="email" id="signUpEmail" class="form-control bg-dark text-white border-secondary" placeholder="gamer@example.com" autocomplete="email">
+            </div>
+          </div>
+
+          <!-- Password & Confirm Row -->
+          <div class="row g-2 mb-3">
+            <div class="col-6 text-start">
+              <label class="form-label text-secondary small text-uppercase fw-bold mb-1">Password <span class="text-danger">*</span></label>
+              <input type="password" id="signUpPassword" class="form-control bg-dark text-white border-secondary" placeholder="Min 8 chars" autocomplete="new-password">
+            </div>
+            <div class="col-6 text-start">
+              <label class="form-label text-secondary small text-uppercase fw-bold mb-1">Confirm <span class="text-danger">*</span></label>
+              <input type="password" id="signUpPasswordConfirm" class="form-control bg-dark text-white border-secondary" placeholder="Repeat password" autocomplete="new-password" onkeydown="if(event.key==='Enter') handleCustomSignUp()">
+            </div>
+          </div>
+
+          <div id="signUpFeedback" class="small mb-3 text-center" style="min-height: 22px;"></div>
+
+          <button id="signUpSubmitBtn" type="button" class="btn w-100 py-2 fw-bold text-white shadow-sm mb-3" style="background: var(--accent-purple);" onclick="handleCustomSignUp()">
+            <i class="fa-solid fa-user-plus me-2"></i> Create Game Mate Account
+          </button>
+
+          <p class="text-secondary small mb-0">Already registered? <a href="#" class="fw-bold text-decoration-none" style="color: var(--accent-purple);" onclick="switchAuthTab('login'); return false;">Log In</a></p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Squad Notifications (Host real-time popups) -->
+  <div id="squadNotificationContainer" class="squad-notifications-wrap"></div>
+
+  <!-- Toast Notification Box -->
+  <div id="clientToast" class="toast-notice">
+    <i class="fa-solid fa-circle-info" id="toastIcon" style="color: var(--accent-purple);"></i>
+    <span id="toastMessage">Action completed</span>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="script.js?v=43"></script>
+</body>
+</html>
