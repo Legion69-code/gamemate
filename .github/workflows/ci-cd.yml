@@ -1,0 +1,60 @@
+name: GameMate CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  validate-and-test:
+    name: Validate YAML, Lint & Smoke Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Validate YAML files
+        run: |
+          python3 -c "
+          import yaml, glob
+          files = ['docker-compose.yml', 'k8s/deployment.yaml', '.github/workflows/ci-cd.yml']
+          for f in files:
+              with open(f, 'r', encoding='utf-8') as fh:
+                  docs = list(yaml.safe_load_all(fh))
+              print(f'VALID YAML: {f} ({len(docs)} document(s))')
+          "
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run automated smoke tests
+        run: npm test
+
+  docker-build:
+    name: Build & Verify Docker Image
+    needs: validate-and-test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build GameMate Docker image
+        run: |
+          docker build -t gamemate-app:${{ github.sha }} -t gamemate-app:latest .
+          docker images gamemate-app
+
+      - name: Run container health check
+        run: |
+          docker run -d --name gamemate-ci -p 3000:3000 gamemate-app:latest
+          sleep 5
+          curl -f http://localhost:3000/health
+          docker rm -f gamemate-ci
