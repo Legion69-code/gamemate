@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GameMate - DevOps Mini Project Report (BIT MCA - MMC311B)</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    color: #000000;
+    font-family: 'Times New Roman', Times, serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page {
+    width: 210mm;
+    height: 297mm;
+    page-break-after: always;
+    break-after: page;
+    position: relative;
+    overflow: hidden;
+    background: #ffffff;
+  }
+  .page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  /* ---------- PAGES 1 & 2 DOUBLE BORDER ---------- */
+  .bordered-page {
+    padding: 9mm 9mm 9mm 9mm;
+  }
+  .outer-border {
+    width: 100%;
+    height: 100%;
+    border: 2.2pt solid #000000;
+    padding: 2.2pt;
+  }
+  .inner-border {
+    width: 100%;
+    height: 100%;
+    border: 0.9pt solid #000000;
+    padding: 16mm 14mm 14mm 14mm;
+  }
+
+  /* ---------- COVER PAGE ---------- */
+  .cover-inner {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+  }
+  .cover-title {
+    font-size: 16.5pt;
+    font-weight: 700;
+    margin-top: 6mm;
+    margin-bottom: 3mm;
+  }
+  .cover-sub {
+    font-size: 12.5pt;
+    font-style: italic;
+    color: #1a73e8;
+    line-height: 1.4;
+    margin-bottom: 9mm;
+  }
+  .cover-deg {
+    font-size: 14pt;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    margin-bottom: 4.5mm;
+  }
+  .cover-of {
+    font-size: 13pt;
+    font-weight: 700;
+    margin-bottom: 5mm;
+  }
+  .cover-inst-small {
+    font-size: 13.5pt;
+    font-weight: 700;
+    margin-bottom: 4mm;
+  }
+  .logo-wrap {
+    margin: 2mm 0 5mm 0;
+  }
+  .bit-logo {
+    height: 36mm;
+    width: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .cover-sec {
+    font-size: 13pt;
+    font-weight: 700;
+    margin-bottom: 3.5mm;
+  }
+  .students-tbl {
+    border-collapse: collapse;
+    margin: 0 auto 2mm auto;
+    font-size: 13pt;
+  }
+  .students-tbl td {
+    padding: 2.2mm 7mm;
+    text-align: left;
+  }
+  .guide-name {
+    font-size: 12.5pt;
+    margin-bottom: 2.5mm;
+  }
+  .guide-role {
+    font-size: 12.5pt;
+    font-weight: 700;
+    margin-bottom: 2.5mm;
+  }
+  .cover-college-big {
+    font-size: 15pt;
+    font-weight: 700;
+    margin-top: 10mm;
+    margin-bottom: 2.5mm;
+    letter-spacing: 0.2px;
+  }
+  .cover-affil {
+    font-size: 10.5pt;
+    font-weight: 700;
+    margin-bottom: 2mm;
+  }
+  .cover-addr {
+    font-size: 10.5pt;
+    font-weight: 700;
+    margin-bottom: 9mm;
+  }
+  .cover-dept {
+    font-size: 12pt;
+    font-weight: 700;
+    font-variant: small-caps;
+    letter-spacing: 0.4px;
+    margin-bottom: 3.5mm;
+  }
+  .cover-year {
+    font-size: 10.5pt;
+    font-weight: 700;
+  }
+
+  /* ---------- TABLE OF CONTENTS ---------- */
+  .toc-inner {
+    padding: 12mm 11mm !important;
+  }
+  .toc-heading {
+    text-align: center;
+    font-size: 15pt;
+    font-weight: 700;
+    margin-bottom: 9mm;
+  }
+  .toc-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5pt;
+  }
+  .toc-tbl th, .toc-tbl td {
+    border: 0.9pt solid #000000;
+    padding: 2.6mm 3.5mm;
+  }
+  .toc-tbl th {
+    text-align: center;
+    font-weight: 700;
+  }
+  .toc-tbl td.c {
+    text-align: center;
+  }
+  .toc-tbl td.top-align {
+    vertical-align: top;
+    padding-top: 3mm;
+  }
+
+  /* ---------- CONTENT PAGES (3 to 13 -> numbered 1 to 11) ---------- */
+  .content-page {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 13mm 18mm 13mm 18mm;
+  }
+  .hdr {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+    font-size: 10.5pt;
+    color: #374151;
+    border-bottom: 0.75pt solid #6b7280;
+    padding-bottom: 2.2mm;
+    margin-bottom: 5.5mm;
+    flex-shrink: 0;
+  }
+  .ftr {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+    font-size: 10.5pt;
+    color: #1f2937;
+    border-top: 0.75pt solid #6b7280;
+    padding-top: 2.2mm;
+    margin-top: 4mm;
+    flex-shrink: 0;
+  }
+  .body-area {
+    flex: 1;
+    overflow: hidden;
+  }
+  h1.ch {
+    text-align: center;
+    font-size: 14pt;
+    font-weight: 700;
+    margin: 0 0 5mm 0;
+  }
+  h2.sh {
+    font-size: 12.5pt;
+    font-weight: 700;
+    margin: 4mm 0 2.5mm 0;
+  }
+  p {
+    font-size: 11.5pt;
+    line-height: 1.55;
+    text-align: justify;
+    margin: 0 0 3mm 0;
+  }
+  p.res {
+    margin-top: 2.5mm;
+    margin-bottom: 3.5mm;
+  }
+  ul.bul-list, ol.num-list {
+    font-size: 11.5pt;
+    line-height: 1.55;
+    margin: 0 0 3mm 0;
+    padding-left: 9mm;
+  }
+  ul.bul-list.tight, ol.num-list.tight {
+    line-height: 1.42;
+    margin-bottom: 2.5mm;
+  }
+  li {
+    margin-bottom: 1.2mm;
+    text-align: justify;
+  }
+  code {
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 10pt;
+  }
+  .shot-box {
+    text-align: center;
+    margin: 2.5mm 0;
+  }
+  .shot-box img {
+    display: block;
+    margin: 0 auto;
+    max-width: 100%;
+    height: auto;
+  }
+</style>
+</head>
+<body>
+
+<div class="page bordered-page">
+  <div class="outer-border">
+    <div class="inner-border cover-inner">
+      <div class="cover-title">GameMate</div>
+      <div class="cover-sub">
+        A Mini Project Submitted in Partial fulfilment for the internal assessment for the<br>
+        subject &lsquo;DevOps&rsquo;.
+      </div>
+
+      <div class="cover-deg">MASTER OF COMPUTER APPLICATIONS</div>
+      <div class="cover-of">OF</div>
+      <div class="cover-inst-small">Bangalore Institute of Technology</div>
+
+      <div class="logo-wrap"><img src="screenshots_bit/bit_logo.jpg" alt="Bangalore Institute of Technology Logo" class="bit-logo"></div>
+
+      <div class="cover-sec">Submitted By</div>
+      <table class="students-tbl">
+        <tr><td class="sname">Shreyan</td><td class="susn">1BI25MC122</td></tr>
+        <tr><td class="sname">Skandha G A</td><td class="susn">1BI25MC130</td></tr>
+      </table>
+
+      <div class="cover-sec" style="margin-top:14px;">Under the Guidance of</div>
+      <div class="guide-name">Professor. Srinivas V</div>
+      <div class="guide-role">Asst Professor, Dept of MCA</div>
+      <div class="guide-role">BIT Bangaluru</div>
+
+      <div class="cover-college-big">BANGALORE INSTITUTE OF TECHNOLOGY</div>
+      <div class="cover-affil">(An Autonomous Institution Affiliated to VTU-Belagavi)</div>
+      <div class="cover-addr">K. R. Road, V. V. Pura, Bengaluru &ndash; 560004</div>
+
+      <div class="cover-dept">DEPARTMENT OF MASTER OF COMPUTER APPLICATIONS</div>
+      <div class="cover-year">2025-2026</div>
+    </div>
+  </div>
+</div>
+
+<div class="page bordered-page">
+  <div class="outer-border">
+    <div class="inner-border toc-inner">
+      <div class="toc-heading">TABLE OF CONTENTS</div>
+      <table class="toc-tbl">
+        <thead>
+          <tr>
+            <th style="width:15%;">Sl. No</th>
+            <th style="width:68%;">CONTENT</th>
+            <th style="width:17%;">Page No</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="c">1</td><td>INTRODUCTION</td><td class="c">1</td></tr>
+          <tr><td class="c">2</td><td>Docker-Based CI/CD Implementation</td><td class="c">2</td></tr>
+          <tr><td class="c top-align" rowspan="12">3</td><td>SCREENSHOTS</td><td class="c">3-10</td></tr>
+          <tr><td>3.1 Docker commands</td><td class="c">3</td></tr>
+          <tr><td>3.2 Docker Desktop</td><td class="c">3</td></tr>
+          <tr><td>3.3 Dockerfile</td><td class="c">4</td></tr>
+          <tr><td>3.4 .dockerignore File</td><td class="c">5</td></tr>
+          <tr><td>3.5 Shell Script</td><td class="c">5</td></tr>
+          <tr><td>3.6 Docker Compose</td><td class="c">6</td></tr>
+          <tr><td>3.7 Jenkinsfile</td><td class="c">6</td></tr>
+          <tr><td>3.8 GitHub Repository</td><td class="c">7</td></tr>
+          <tr><td>3.9 Jenkins Pipeline Configuration</td><td class="c">8</td></tr>
+          <tr><td>3.10 Jenkins Console Output</td><td class="c">9</td></tr>
+          <tr><td>3.11 Jenkins Pipeline Overview</td><td class="c">10</td></tr>
+          <tr><td class="c">4</td><td>Conclusion</td><td class="c">11</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="page content-page">
+  <div class="hdr">
+    <span>GameMate</span>
+    <span>MMC311B</span>
+  </div>
+  <div class="body-area">
+    
+<h1 class="ch">1. INTRODUCTION</h1>
+
+<h2 class="sh">1.1. Introduction</h2>
+<p>
+  The project <strong>GameMate</strong> focuses on deploying a real-time web-based gaming lobby, clan, and community
+  application using Docker containerization and Jenkins Continuous Integration and Continuous Deployment (CI/CD)
+  practices.
+</p>
+<p>
+  The main purpose of this project is to understand how modern DevOps tools simplify application development,
+  building, testing, and deployment. The application is developed using Node.js, Express, HTML, CSS, JavaScript,
+  and PocketBase, and is maintained in a GitHub repository for version control and source code management.
+</p>
+<p>
+  Docker is used to containerize the application, allowing it to run in an isolated and consistent environment.
+  A Dockerfile is created to define the application image, while Docker Compose is used to manage the container
+  configuration, persistent volumes, and health checks. A shell script is also implemented to automate Docker image
+  creation and container execution.
+</p>
+<p>
+  Jenkins is integrated with the GitHub repository to automate the CI/CD workflow. The Jenkins pipeline retrieves
+  the source code, validates DevOps configuration files, installs dependencies, executes automated smoke tests,
+  creates a Docker image, and verifies the generated image. This project demonstrates the practical implementation
+  of containerization and CI/CD automation, helping to improve deployment efficiency, consistency, and reliability.
+</p>
+
+<h2 class="sh" style="margin-top:16px;">1.2. Objectives</h2>
+<p style="margin-bottom:6px;">The major objectives of this project are:</p>
+<ol class="num-list">
+  <li>To develop and configure the web-based GameMate application with Express and PocketBase.</li>
+  <li>To understand Docker containerization and its importance in application deployment.</li>
+  <li>To create a Dockerfile for building and packaging the application on Node.js Alpine.</li>
+  <li>To use Docker commands to create, manage, and monitor Docker images and containers.</li>
+  <li>To configure Docker Compose (YAML) for simplified container and volume management.</li>
+  <li>To develop a shell script to automate Docker image building and container execution.</li>
+  <li>To maintain application source code and configuration files using Git and GitHub.</li>
+  <li>To integrate Jenkins with GitHub using Pipeline Script from SCM and push triggers.</li>
+  <li>To implement a CI/CD pipeline for automated validation, dependency installation, testing, and Docker image creation.</li>
+  <li>To verify the successful execution of the Jenkins pipeline and Docker image generation.</li>
+</ol>
+
+  </div>
+  <div class="ftr">
+    <span>Dept. of MCA BIT</span>
+    <span>1</span>
+  </div>
+</div>
+
+<div class="page content-page">
+  <div class="hdr">
+    <span>GameMate</span>
+    <span>MMC311B</span>
+  </div>
+  <div class="body-area">
+    
+<h2 class="sh" style="margin-top:2px;">1.3. Tools and Technologies Used</h2>
+<ul class="bul-list">
+  <li><strong>Frontend:</strong> HTML, CSS, JavaScript, and responsive web technologies.</li>
+  <li><strong>Runtime and Build Tool:</strong> Node.js (v24) and npm.</li>
+  <li><strong>Web Server &amp; Backend:</strong> Express.js Reverse Proxy and PocketBase (SQLite WAL).</li>
+  <li><strong>Containerization:</strong> Docker and Docker Desktop.</li>
+  <li><strong>Container Management:</strong> Docker Compose (YAML) and Kubernetes YAML manifest.</li>
+  <li><strong>Automation:</strong> Shell Script (<code>build-image.sh</code>).</li>
+  <li><strong>CI/CD Tool:</strong> Jenkins (Declarative Pipeline Script from SCM).</li>
+  <li><strong>Version Control:</strong> Git and GitHub (<code>Legion69-code/GameMate</code>).</li>
+  <li><strong>Code Editor:</strong> Visual Studio Code.</li>
+</ul>
+
+<h2 class="sh" style="margin-top:18px;">1.4. Expected Outcome</h2>
+<p>
+  The expected outcome is a successfully containerized GameMate application with an automated CI/CD pipeline.
+  The application should be packaged into a lightweight Alpine Docker image, and Jenkins should automatically
+  execute all configured pipeline stages on code push, including source code checkout, configuration validation,
+  dependency installation, automated smoke testing, Docker image creation, and image verification.
+</p>
+
+<h1 class="ch" style="margin-top:24px;">2. Docker-Based CI/CD Implementation</h1>
+
+<h2 class="sh">2.1. Introduction</h2>
+<p>
+  The objective of this assignment is to containerize the GameMate web application using Docker and automate its
+  build and verification process through Jenkins CI/CD. Docker is used to create and manage application containers
+  with persistent data storage, while Jenkins automates fetching source code, installing dependencies, running
+  automated smoke tests, building the Docker image, and verifying the resulting container image.
+</p>
+<p>
+  The project source code and DevOps configuration files are maintained in GitHub under the repository
+  <code>Legion69-code/GameMate</code>, and Jenkins is configured using <strong>Pipeline script from SCM</strong>
+  to retrieve the <code>Jenkinsfile</code> directly from the repository and execute the pipeline automatically.
+</p>
+
+  </div>
+  <div class="ftr">
+    <span>Dept. of MCA BIT</span>
+    <span>2</span>
+  </div>
+</div>
+
+<div class="page content-page">
+  <div class="hdr">
+    <span>GameMate</span>
+    <span>MMC311B</span>
+  </div>
+  <div class="body-area">
+    
+<h1 class="ch">3. SCREENSHOTS</h1>
+
+<h2 class="sh">3.1. Docker Commands</h2>
+<p>This screenshot shows the execution of Docker commands in the Windows Command Prompt.</p>
+<ul class="bul-list">
+  <li><code>docker ps -a</code> displays all containers, including running and stopped containers.</li>
+  <li><code>docker images</code> displays the Docker images available on the local system.</li>
+  <li>The output shows the available images (including <code>gamemate:latest</code>) and their corresponding image IDs and sizes.</li>
+</ul>
+<p class="res"><strong>Result:</strong> Docker commands were successfully executed to inspect the available containers and images.</p>
+
+<div class="shot-box"><img src="screenshots_bit/3_1a_docker_ps.png" style="width:100%;"></div>
+<div class="shot-box" style="margin-top:10px;"><img src="screenshots_bit/3_1b_docker_images.png" style="width:100%;"></div>
+
+<h2 class="sh" style="margin-top:18px;">3.2. Docker Desktop</h2>
+<p>
+  Docker Desktop provides a graphical user interface to manage Docker containers and images. It allows users to
+  view container status, start or stop containers, inspect ports, and monitor CPU and memory activities.
+  The screenshot on the following page displays the available containers, their names, associated images,
+  port mappings (<code>3000:3000</code>), and current running status.
+</p>
+<p class="res"><strong>Result:</strong> Docker Desktop was successfully installed and used to manage the GameMate application containers.</p>
+
+  </div>
+  <div class="ftr">
+    <span>Dept. of MCA BIT</span>
+    <span>3</span>
+  </div>
+</div>
+
+<div class="page content-page">
+  <div class="hdr">
+    <span>GameMate</span>
+    <span>MMC311B</span>
+  </div>
+  <div class="body-area">
+    
+<div class="shot-box" style="margin-top:2px;"><img src="screenshots_bit/3_2_docker_desktop.png" style="width:100%;border:1px solid #cbd5e1;"></div>
+
+<h2 class="sh" style="margin-top:14px;">3.3. Dockerfile</h2>
+<p>A Dockerfile was created to define the instructions required to build the GameMate application image. The Dockerfile performs the following steps:</p>
+<ol class="num-list tight">
+  <li>The <code>node:20-alpine</code> image is used as the lightweight container base environment.</li>
+  <li>System utilities and the PocketBase Linux binary are installed inside <code>/app/backend</code>.</li>
+  <li>Production Node.js dependencies are installed using <code>npm ci --omit=dev</code>.</li>
+  <li>The GameMate <code>public/</code> assets and <code>server.js</code> are copied into the container.</li>
+  <li>A startup script, persistent volume (<code>/app/pb_data</code>), and <code>HEALTHCHECK</code> are configured.</li>
+  <li>Port <code>3000</code> is exposed to serve the GameMate application.</li>
+</ol>
+<p class="res"><strong>Result:</strong> The Dockerfile was created to automate the application build and containerization process.</p>
+
+<div class="shot-box"><img src="screenshots_bit/3_3_dockerfile.png" style="width:94%;"></div>
+
+  </div>
+  <div class="ftr">
+    <span>Dept. of MCA BIT</span>
+    <span>4</span>
+  </div>
+</div>
+
+<div class="page content-page">
+  <div class="hdr">
+    <span>GameMate</span>
+    <span>MMC311B</span>
+  </div>
+  <div class="body-area">
+    
+<h2 class="sh" style="margin-top:2px;">3.4 .dockerignore File</h2>
+<p>The <code>.dockerignore</code> file specifies files and directories that should be excluded from the Docker build context. The following items are excluded:</p>
+<ul class="bul-list tight">
+  <li><code>node_modules</code> and <code>npm-debug.log</code></li>
+  <li><code>.git</code> and <code>.gitignore</code></li>
+  <li><code>.vscode</code>, <code>.idea</code>, <code>*.log</code>, and <code>scratch/</code></li>
+</ul>
+<p>This helps reduce unnecessary files during the Docker image-building process and avoids copying unwanted local data into the build context.</p>
+<p class="res"><strong>Result:</strong> The <code>.dockerignore</code> file was configured to optimize the Docker build process.</p>
+
+<div class="shot-box"><img src="screenshots_bit/3_4_dockerignore.png" style="width:36%;"></div>
+
+<h2 class="sh" style="margin-top:16px;">3.5. Shell Script (build-image.sh)</h2>
+<p>A shell script named <code>build-image.sh</code> was created to automate Docker image creation and container execution. The script performs the following operations:</p>
+<ol class="num-list tight">
+  <li>Uses <code>#!/bin/bash</code> to specify the shell environment.</li>
+  <li>Enables strict error handling using <code>set -e</code>.</li>
+  <li>Builds a Docker image with the name <code>gamemate:latest</code>.</li>
+  <li>Displays the generated Docker image using <code>docker images gamemate</code>.</li>
+  <li>Removes an existing container named <code>gamemate-app</code>, if present.</li>
+  <li>Creates and runs a new detached container with persistent volume <code>pb_data</code>.</li>
+  <li>Maps port <code>3000</code> of the host machine to port <code>3000</code> of the container.</li>
+</ol>
+<p class="res"><strong>Result:</strong> A shell script was created to automate Docker image building and container deployment.</p>
+
+<div class="shot-box"><img src="screenshots_bit/3_5_shell_script.png" style="width:88%;"></div>
+
+  </div>
+  <div class="ftr">
+    <span>Dept. of MCA BIT</span>
+    <span>5</span>
+  </div>
+</div>
+
+<div class="page content-page">
+  <div class="hdr">
+    <span>GameMate</span>
+    <span>MMC311B</span>
+  </div>
+  <div class="body-area">
+    
+<h2 class="sh" style="margin-top:2px;">3.6. Docker Compose (docker-compose.yml)</h2>
+<p>Docker Compose is used to define and manage application services through a YAML configuration file. The <code>docker-compose.yml</code> file contains the following configurations:</p>
+<ul class="bul-list tight">
+  <li>Defines the application service as <code>gamemate</code> building from the local <code>Dockerfile</code>.</li>
+  <li>Configures the container name as <code>gamemate-app</code> with <code>restart: unless-stopped</code>.</li>
+  <li>Maps host port <code>3000</code> to container port <code>3000</code>.</li>
+  <li>Mounts the persistent named volume <code>pb_data:/app/pb_data</code> for database storage.</li>
+  <li>Configures an automated HTTP <code>healthcheck</code> against <code>http://localhost:3000/health</code>.</li>
+</ul>
+<p class="res"><strong>Result:</strong> Docker Compose YAML configuration was created to simplify container management and deployment.</p>
+
+<div class="shot-box"><img src="screenshots_bit/3_6_docker_compose.png" style="width:66%;"></div>
+
+<h2 class="sh" style="margin-top:16px;">3.7. Jenkinsfile</h2>
+<p>A <code>Jenkinsfile</code> was created to define the CI/CD pipeline using declarative pipeline syntax with automatic GitHub push triggering (<code>githubPush()</code>). The pipeline consists of the following stages:</p>
+<ol class="num-list tight">
+  <li><strong>Checkout Source Code:</strong> Retrieves the GameMate application source code from GitHub.</li>
+  <li><strong>Validate DevOps &amp; YAML Files:</strong> Checks <code>Dockerfile</code>, YAML manifests, and <code>server.js</code> syntax.</li>
+  <li><strong>Install Dependencies:</strong> Installs the required Node.js dependencies using <code>npm ci</code>.</li>
+  <li><strong>Run Tests:</strong> Executes the automated smoke test suite using <code>npm test</code>.</li>
+  <li><strong>Build Docker Image:</strong> Creates the <code>gamemate:latest</code> Docker image using the Dockerfile.</li>
+  <li><strong>Verify Docker Image:</strong> Checks that the Docker image has been successfully created and verified.</li>
+</ol>
+<p class="res"><strong>Result:</strong> The Jenkinsfile was configured to automate the application's validation, testing, and Docker image creation process.</p>
+
+  </div>
+  <div class="ftr">
+    <span>Dept. of MCA BIT</span>
+    <span>6</span>
+  </div>
+</div>
+
+<div class="page content-page">
+  <div class="hdr">
+    <span>GameMate</span>
+    <span>MMC311B</span>
+  </div>
+  <div class="body-area">
+    
+<div class="shot-box" style="margin-top:2px;"><img src="screenshots_bit/3_7_jenkinsfile.png" style="width:82%;"></div>
+
+<h2 class="sh" style="margin-top:18px;">3.8. GitHub Repository</h2>
+<p>The project source code and DevOps configuration files were committed using Git and uploaded to the GitHub repository <code>https://github.com/Legion69-code/GameMate</code>. The repository contains the following important files:</p>
+<ul class="bul-list tight">
+  <li><code>public/</code> &amp; <code>server.js</code> &ndash; GameMate frontend assets and Express production web server.</li>
+  <li><code>Dockerfile</code> &ndash; Instructions for building the Node.js Alpine + PocketBase Docker image.</li>
+  <li><code>Jenkinsfile</code> &ndash; Declarative CI/CD pipeline configuration retrieved by Jenkins via SCM.</li>
+  <li><code>.dockerignore</code> &ndash; Excludes unnecessary files such as <code>node_modules</code> and <code>.git</code> from builds.</li>
+  <li><code>build-image.sh</code> &ndash; Automates Docker image creation and container launch.</li>
+  <li><code>docker-compose.yml</code> &amp; <code>k8s/deployment.yaml</code> &ndash; YAML orchestration and Kubernetes manifests.</li>
+  <li><code>.github/workflows/ci-cd.yml</code> &ndash; GitHub Actions automated YAML workflow.</li>
+  <li><code>package.json</code> &amp; <code>test/smoke.test.js</code> &ndash; Project dependencies and automated test suite.</li>
+</ul>
+<p class="res"><strong>Result:</strong> The project files were successfully maintained in GitHub for version control and Jenkins SCM integration.</p>
+
+  </div>
+  <div class="ftr">
+    <span>Dept. of MCA BIT</span>
+    <span>7</span>
+  </div>
+</div>
+
+<div class="page content-page">
+  <div class="hdr">
+    <span>GameMate</span>
+    <span>MMC311B</span>
+  </div>
+  <div class="body-area">
+    
+<div class="shot-box" style="margin-top:2px;"><img src="screenshots_bit/3_8_github_repo.png" style="width:96%;border:1px solid #30363d;"></div>
+
+<h2 class="sh" style="margin-top:20px;">3.9. Jenkins Pipeline Configuration</h2>
+<p>A Jenkins pipeline job was configured to retrieve the pipeline script directly from the GitHub repository and automatically trigger builds on code push. The following configurations were performed:</p>
+<ol class="num-list">
+  <li>Selected <strong>Pipeline</strong> as the project configuration in Jenkins.</li>
+  <li>Enabled <strong>GitHub hook trigger for GITScm polling</strong> under Build Triggers for automatic CI/CD execution on push.</li>
+  <li>Selected <strong>Pipeline script from SCM</strong> as the Pipeline Definition.</li>
+  <li>Selected <strong>Git</strong> as the Source Code Management tool and entered the GitHub repository URL: <code>https://github.com/Legion69-code/GameMate.git</code>.</li>
+  <li>Configured Branch Specifier as <code>*/main</code> and Script Path as <code>Jenkinsfile</code>.</li>
+</ol>
+<p>This configuration allows Jenkins to fetch and execute the pipeline instructions directly from GitHub on every push.</p>
+<p class="res"><strong>Result:</strong> Jenkins was successfully configured to integrate with the GitHub repository using Pipeline Script from SCM.</p>
+
+  </div>
+  <div class="ftr">
+    <span>Dept. of MCA BIT</span>
+    <span>8</span>
+  </div>
+</div>
+
+<div class="page content-page">
+  <div class="hdr">
+    <span>GameMate</span>
+    <span>MMC311B</span>
+  </div>
+  <div class="body-area">
+    
+<div class="shot-box" style="margin-top:2px;"><img src="screenshots_bit/3_9_jenkins_config.png" style="width:96%;border:1px solid #e2e8f0;"></div>
+
+<h2 class="sh" style="margin-top:18px;">3.10. Jenkins Console Output</h2>
+<p>
+  The Jenkins console output displays the execution details of the automated CI/CD pipeline. The output confirms
+  that all 3 automated smoke tests passed (<code>GET /health -&gt; 200 OK</code>) and that the Docker image
+  <code>gamemate:latest</code> was successfully created and verified. The pipeline execution reached its final
+  stage without errors.
+</p>
+<p style="margin-top:4px;">The final message displayed is:<br><strong>Finished: SUCCESS</strong></p>
+<p class="res"><strong>Result:</strong> The Jenkins pipeline completed successfully, confirming the successful execution of the configured build process.</p>
+
+<div class="shot-box"><img src="screenshots_bit/3_10_jenkins_console.png" style="width:94%;border:1px solid #e2e8f0;"></div>
+
+  </div>
+  <div class="ftr">
+    <span>Dept. of MCA BIT</span>
+    <span>9</span>
+  </div>
+</div>
+
+<div class="page content-page">
+  <div class="hdr">
+    <span>GameMate</span>
+    <span>MMC311B</span>
+  </div>
+  <div class="body-area">
+    
+<h2 class="sh" style="margin-top:4px;">3.11. Jenkins Pipeline Overview</h2>
+<p>
+  The Jenkins Pipeline Overview provides a graphical representation of the different stages involved in the
+  automated CI/CD process.
+</p>
+<p>The visualization displays the successful execution of all pipeline stages, including:</p>
+<ul class="bul-list">
+  <li>Checkout SCM</li>
+  <li>Validate Files</li>
+  <li>Install Dependencies</li>
+  <li>Run Tests</li>
+  <li>Build Docker Image</li>
+  <li>Verify Docker Image</li>
+</ul>
+<p>The green success indicators confirm that every stage of the pipeline completed without errors.</p>
+<p class="res"><strong>Result:</strong> The pipeline overview confirms the successful execution of the automated CI/CD workflow.</p>
+
+<div class="shot-box" style="margin-top:16px;"><img src="screenshots_bit/3_11_jenkins_overview.png" style="width:100%;border:1px solid #e2e8f0;"></div>
+
+  </div>
+  <div class="ftr">
+    <span>Dept. of MCA BIT</span>
+    <span>10</span>
+  </div>
+</div>
+
+<div class="page content-page">
+  <div class="hdr">
+    <span>GameMate</span>
+    <span>MMC311B</span>
+  </div>
+  <div class="body-area">
+    
+<h1 class="ch">4. CONCLUSION</h1>
+
+<p style="margin-top:16px;">
+  The <strong>GameMate</strong> project successfully demonstrated the implementation of Docker containerization
+  and Jenkins-based Continuous Integration and Continuous Deployment (CI/CD). Through this project, the
+  application was packaged into a lightweight Node.js Alpine Docker image with PocketBase backend support using
+  a structured Dockerfile and configured for deployment using Docker Compose YAML.
+</p>
+<p>
+  A shell script (<code>build-image.sh</code>) was developed to automate Docker image creation and container
+  execution. Git and GitHub (<code>Legion69-code/GameMate</code>) were used to maintain the project source code,
+  YAML manifests, and configuration files, while Jenkins was integrated with the GitHub repository using
+  <strong>Pipeline Script from SCM</strong> and automated push triggering.
+</p>
+<p>
+  The Jenkins pipeline successfully executed all configured stages, including source code checkout, configuration
+  validation, dependency installation, automated smoke testing, Docker image creation, and image verification.
+  The successful pipeline execution confirmed that the Docker image <code>gamemate:latest</code> was created and
+  verified without errors.
+</p>
+<p>
+  Overall, this project provided practical hands-on knowledge of DevOps tools, containerization, YAML
+  configuration, and CI/CD automation techniques. It helped in understanding how Git, GitHub, Docker Desktop,
+  and Jenkins work together to streamline application building, testing, and modern software deployment practices.
+</p>
+
+  </div>
+  <div class="ftr">
+    <span>Dept. of MCA BIT</span>
+    <span>11</span>
+  </div>
+</div>
+
+</body>
+</html>

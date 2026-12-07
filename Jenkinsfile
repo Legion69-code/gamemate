@@ -30,6 +30,7 @@ pipeline {
         CONTAINER_NAME = 'gamemate-app'
         APP_PORT       = '3000'
         NODE_ENV       = 'production'
+        PATH           = "${env.PATH};C:\\Users\\Shreyan\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin;C:\\Program Files\\Docker\\Docker\\resources\\bin"
     }
 
     stages {
@@ -124,8 +125,8 @@ pipeline {
                             docker ps --filter "name=${CONTAINER_NAME}"
                         """
                     } else {
+                        bat returnStatus: true, script: "docker rm -f ${CONTAINER_NAME}"
                         bat """
-                            docker rm -f ${CONTAINER_NAME} 2>nul || exit /b 0
                             docker run -d --name ${CONTAINER_NAME} --restart unless-stopped -p ${APP_PORT}:3000 -v pb_data:/app/pb_data -e NODE_ENV=production ${IMAGE_NAME}:${IMAGE_TAG}
                             docker ps --filter "name=${CONTAINER_NAME}"
                         """
@@ -145,7 +146,7 @@ pipeline {
                         """
                     } else {
                         bat """
-                            timeout /t 5 /nobreak >nul
+                            ping -n 6 127.0.0.1 >nul
                             curl -f http://localhost:${APP_PORT}/health
                         """
                     }
@@ -167,7 +168,7 @@ pipeline {
                 if (isUnix()) {
                     sh 'docker image prune -f || true'
                 } else {
-                    bat 'docker image prune -f || exit /b 0'
+                    bat returnStatus: true, script: 'docker image prune -f'
                 }
             }
         }

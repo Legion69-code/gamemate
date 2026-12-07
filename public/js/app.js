@@ -351,13 +351,13 @@ window.openCreateLobbyModal = function() {
 };
 
 export function getLobbyThumbnail(game) {
-    if (!game) return "valo1.jpeg";
+    if (!game) return "images/valorant-competitive.jpeg";
     const g = String(game).toLowerCase();
-    if (g.includes('valo')) return "valo1.jpeg";
+    if (g.includes('valo')) return "images/valorant-competitive.jpeg";
     if (g.includes('cs')) return "https://cdn.cloudflare.steamstatic.com/steam/apps/730/header.jpg";
-    if (g.includes('league') || g.includes('lol')) return "lol.jpg";
+    if (g.includes('league') || g.includes('lol')) return "images/league-of-legends.jpg";
     if (g.includes('apex')) return "https://cdn.cloudflare.steamstatic.com/steam/apps/1172470/header.jpg";
-    return "valo1.jpeg";
+    return "images/valorant-competitive.jpeg";
 }
 window.getLobbyThumbnail = getLobbyThumbnail;
 
@@ -3189,7 +3189,7 @@ function getSamplePostsHTML() {
                 </div>
             </div>
             <div class="post-media-wrap my-2">
-                <img src="valo.jpg" class="post-media-img" style="width: 100%; border-radius: 8px; object-fit: cover; max-height: 480px; display: block;" onerror="this.src='valo1.jpeg'">
+                <img src="images/valorant-casual.jpg" class="post-media-img" style="width: 100%; border-radius: 8px; object-fit: cover; max-height: 480px; display: block;" onerror="this.src='images/valorant-competitive.jpeg'">
             </div>
             <div class="post-text-body px-3 pb-2">
                 <p class="mb-0 text-light">Hit Immortal 2 tonight with the Game Mate squad! Big shoutout to our Viper for the defensive smokes on B site. Who's on for tomorrow?</p>

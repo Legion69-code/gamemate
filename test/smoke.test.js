@@ -22,9 +22,15 @@ function checkRequiredFiles() {
         'Jenkinsfile',
         'k8s/deployment.yaml',
         '.github/workflows/ci-cd.yml',
+        'scripts/build-docker.sh',
+        'docs/DEPLOYMENT.md',
+        'README.md',
         'public/index.html',
-        'public/styles.css',
-        'public/script.js'
+        'public/css/styles.css',
+        'public/js/app.js',
+        'public/images/valorant-competitive.jpeg',
+        'public/images/valorant-casual.jpg',
+        'public/images/league-of-legends.jpg'
     ];
 
     for (const relPath of required) {
@@ -83,7 +89,14 @@ async function runTests() {
         assert.ok(indexRes.body.includes('<!DOCTYPE html>') || indexRes.body.includes('<html'), 'Expected valid HTML document');
         console.log(`[PASS] GET / -> 200 OK (${indexRes.body.length} bytes served)`);
 
-        console.log('=== ALL TESTS PASSED (3/3) ===');
+        for (const assetPath of ['/css/styles.css', '/js/app.js', '/images/valorant-competitive.jpeg']) {
+            const assetRes = await httpGet(assetPath);
+            assert.strictEqual(assetRes.statusCode, 200, `Expected ${assetPath} to return HTTP 200`);
+            assert.ok(assetRes.body.length > 0, `Expected ${assetPath} to be non-empty`);
+        }
+        console.log('[PASS] Static assets (/css/styles.css, /js/app.js, /images/*) -> 200 OK');
+
+        console.log('=== ALL TESTS PASSED (4/4) ===');
     } finally {
         child.kill('SIGTERM');
     }

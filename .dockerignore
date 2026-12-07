@@ -2,7 +2,13 @@ node_modules
 npm-debug.log
 .git
 .gitignore
+.github
 .vscode
 .idea
 *.log
-scratch/
+docs/
+test/
+scripts/
+k8s/
+Jenkinsfile
+README.md
